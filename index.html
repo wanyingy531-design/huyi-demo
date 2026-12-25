@@ -1,0 +1,3191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>固生堂 · AI患者管理 Demo14</title>
+<style>
+:root{
+  --red:#d85c47;--red-dark:#bf4935;--red-bg:#fff1ee;
+  --gold:#c89d5c;--gold-tag:#dfc08d;--tan:#c4ae92;
+  --amber:#b85b14;--amber-bg:#fff4e3;--amber-bd:#efc896;
+  --green:#3d7e61;--green-bg:#eaf5ef;
+  --blue:#3b6ea8;--blue-bg:#eef4fb;
+  --ink:#222426;--sub:#5a5d62;--muted:#989ba0;--line:#f0efec;--bg:#f5f5f5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);font-size:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#efece6}
+button,input,textarea{font:inherit;touch-action:manipulation}
+button{color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;opacity:.45}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+svg{width:20px;height:20px;display:inline-block;vertical-align:middle;flex-shrink:0}
+p,h1,h2,h3,h4{margin:0}
+small{font-size:12px}
+
+.muted{color:var(--muted)}
+.red{color:var(--red)}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+.row{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.line{height:1px;background:var(--line);margin:14px 0}
+
+.layout{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 16px}
+
+/* 手机容器 */
+.phone{width:414px;max-width:100%;height:min(892px,calc(100dvh - 40px));min-height:645px;position:relative;background:#fff;border-radius:34px;overflow:hidden;box-shadow:0 22px 60px #4f403022,0 0 0 7px #ffffff95,0 0 0 8px #ddd7cf;display:flex;flex-direction:column}
+.statusbar{height:34px;flex:none;padding:9px 22px 4px;display:flex;justify-content:space-between;font-weight:600;font-size:12px;background:#fff}
+.bat{background:#2ebd59;color:#fff;font-size:10px;padding:1px 5px;border-radius:5px;margin-left:4px}
+.app{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.main{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ddd transparent}
+.main.white{background:#fff}
+
+/* 真机工作台首页 + AI患者管理跨专家正序5模块（上3下2对称大卡片） */
+.wb-wrap{padding:8px 12px 18px;background:#f6f6f6}
+.wb-top{display:flex;align-items:center;gap:11px;padding:6px 4px 12px}
+.doc-photo{width:46px;height:46px;border-radius:8px;overflow:hidden;background:#e8e3da;flex:none}
+.doc-photo svg{width:100%;height:100%}
+.wb-top h2{font-size:17.5px;font-weight:700;color:#222}
+.adv-badge{display:inline-block;background:#e3c88e;color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;margin-top:5px}
+.wb-switch{color:var(--red);font-size:14.5px;font-weight:500;padding:6px 4px}
+
+.wb-banner{background:linear-gradient(90deg,#fdf2e4 0%,#fae5cc 100%);border-radius:12px;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wb-banner b{font-size:18px;color:#4a3118;letter-spacing:1px;display:block}
+.wb-banner small{font-size:12px;color:#c9792b;font-weight:600}
+.wb-banner-btn{background:linear-gradient(90deg,#ef8d41,#e56e2e);color:#fff;font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:18px}
+
+.wb-card{background:#fff;border-radius:12px;padding:14px 12px;margin-bottom:10px;box-shadow:0 1px 4px #00000005}
+.wb-stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:10px 0 14px;border-bottom:1px solid #f5f4f1}
+.wb-stats div{border-right:1px solid #f3f2ef;position:relative}
+.wb-stats div:last-child{border-right:0}
+.wb-stats b{font-size:18px;font-weight:700;color:#1e2022;display:block}
+.wb-stats span{font-size:11.5px;color:#8c8f94;margin-top:3px;display:block}
+.wb-stats .new-float{position:absolute;top:-13px;right:4px;background:var(--red);color:#fff;font-size:9px;line-height:1.3;padding:1px 5px;border-radius:7px;margin-top:0}
+
+.wb-grid8{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;padding-top:14px;text-align:center}
+.wb-grid8 button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#333}
+.g-ico{width:38px;height:38px;border-radius:10px;background:#fff2ee;color:var(--red);display:flex;align-items:center;justify-content:center}
+.dots-bar{display:flex;justify-content:center;gap:5px;margin-top:12px}
+.dots-bar i{width:16px;height:3px;border-radius:2px;background:#e8e5e0;display:block}
+.dots-bar i.on{background:var(--red)}
+
+/* 黄金位：工作台正序5模块（上3下2对称大卡片） */
+.ai-entry-card{background:#fff;border-radius:12px;padding:13px 13px;margin-bottom:10px;border:1px solid #f0dfd8;box-shadow:0 3px 12px #d85c470a}
+.ai-entry-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:6px}
+.ai-entry-title{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:700;color:#222;min-width:0}
+.ai-entry-title svg{color:var(--red);width:18px;height:18px}
+.scope-pill{background:#fbf3e4;color:#9d7338;font-size:11px;padding:2px 7px;border-radius:5px;font-weight:600;white-space:nowrap}
+.ai-entry-grid5{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.ai-cell{grid-column:span 2;background:#faf8f5;border-radius:10px;padding:10px 6px;text-align:center;transition:background .12s}
+.ai-cell.wide{grid-column:span 3;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 10px}
+.ai-cell:hover{background:var(--red-bg)}
+.ai-cell b{font-size:18px;font-weight:700;color:var(--red);display:block;line-height:1.15}
+.ai-cell.done b{color:var(--green)}
+.ai-cell span{font-size:13px;color:#444;margin-top:4px;display:block;font-weight:500}
+.ai-cell.wide span{margin-top:0;font-size:13.5px;font-weight:600}
+.ai-cell.wide small{font-size:11px;color:#8e887f;display:block;font-weight:400;margin-top:1px}
+.ai-cell.wide .w-info{text-align:left}
+
+.wb-notice{background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:13px;display:flex;align-items:center;gap:10px}
+.wb-notice b{color:#c9964c;font-size:13px;flex:none}
+.wb-ass-card{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.books4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;text-align:center}
+.book-cover{height:68px;border-radius:5px;display:flex;align-items:center;justify-content:center;padding:6px;position:relative;box-shadow:inset 5px 0 0 #ffffff28}
+.book-cover span{background:#fff;color:#333;font-size:10.5px;padding:4px 3px;border-radius:2px;line-height:1.15;writing-mode:vertical-rl;letter-spacing:1px;border:1px solid #ddd}
+
+/* 原生底部五Tab */
+.nav{display:flex;background:#fff;flex:none;border-top:1px solid #efefef;padding:6px 6px 8px}
+.nav button{flex:1;display:flex;align-items:center;flex-direction:column;gap:3px;color:#a8aaad;font-size:11px;min-height:42px;position:relative}
+.nav button.active{color:var(--red);font-weight:600}
+.nav svg{width:22px;height:22px}
+.homebar{height:12px;background:#fff;flex:none;display:flex;justify-content:center;align-items:flex-start}
+.homebar:after{content:"";display:block;width:108px;height:4px;border-radius:4px;background:#2b2b2b}
+
+/* 独立全屏《AI患者管理》二级页 */
+.pagehead{background:#fff;display:flex;align-items:center;height:50px;padding:0 10px;border-bottom:1px solid var(--line);flex:none}
+.pagehead h2{font-size:17px;font-weight:600;text-align:center;flex:1}
+.headside{min-width:82px;display:flex;align-items:center}
+.headside.right{justify-content:flex-end;gap:0}
+
+.subbar{background:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex:none}
+.exp-btn{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:#2c2e30;background:#f5f3ef;padding:5px 10px;border-radius:16px;font-size:12.5px}
+.exp-btn svg{width:13px;height:13px}
+.kpi-inline{font-size:11.5px;color:#82858a}
+.kpi-inline b{color:var(--red);font-weight:700;font-size:13px}
+
+/* 正序5阶段胶囊导航（上3下2对称排布，14px大字号不拥挤） */
+.stage-grid5{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;background:#fff;padding:10px 14px;border-bottom:1px solid var(--line);flex:none}
+.stage-pill{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:9px;background:#f7f5f1;border:1px solid transparent;font-size:14px;color:#4f5257;font-weight:500;transition:all .14s}
+.stage-pill.wide{grid-column:span 3;padding:8px 13px}
+.stage-pill em{font-style:normal;font-size:13px;font-weight:700;color:var(--red);background:#fff;padding:1px 7px;border-radius:10px;min-width:22px;text-align:center}
+.stage-pill em.done{color:var(--green)}
+.stage-pill.active{background:var(--red-bg);border-color:var(--red);color:var(--red-dark);font-weight:700}
+.stage-pill.active em{background:var(--red);color:#fff}
+.stage-pill.active em.done{background:var(--green);color:#fff}
+
+.contextbar{background:#faf8f5;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#7c756b;border-bottom:1px solid #f0ede7;gap:8px;flex:none}
+.seg-mini{display:inline-flex;background:#ece9e2;border-radius:14px;padding:2px;flex-wrap:nowrap;max-width:100%}
+.seg-mini button{font-size:12px;padding:4px 11px;border-radius:12px;color:#6f6b65;white-space:nowrap}
+.seg-mini.four{width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+.seg-mini.four button{padding:5px 4px;font-size:11.5px;text-align:center}
+.seg-mini button.active{background:#fff;color:#222;font-weight:600;box-shadow:0 1px 3px #0001}
+
+/* 患者列表 */
+.cleanrow{display:flex;align-items:center;gap:10px;padding:13px 14px;background:#fff;border-bottom:1px solid #f4f3f0}
+.cleanrow:hover{background:#fcfbfa}
+.cleanrow.static-row{cursor:default}
+.cleanrow.static-row:hover{background:#fff}
+.chkbtn{width:26px;height:38px;display:flex;align-items:center;justify-content:center;flex:none;margin-left:-4px}
+.chk{width:19px;height:19px;border-radius:50%;border:1.5px solid #ccc8c2;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff}
+.chk.on{background:var(--red);border-color:var(--red)}
+.chk.locked{background:#f5f4f2;border-color:#e5e2dc;color:#bbb}
+.chk svg{width:12px;height:12px}
+.avatar{width:42px;height:42px;border-radius:50%;overflow:hidden;background:#e8eef8;flex-shrink:0}
+.avatar svg{width:100%;height:100%}
+.cbody{flex:1;min-width:0;text-align:left}
+.cname{font-size:15px;font-weight:500;color:#222}
+.agepill{display:inline-block;background:#f5f3ef;color:#555;font-size:11px;padding:1px 6px;border-radius:10px;margin-left:4px}
+.first-tag{display:inline-block;background:#fff3e2;color:#b85b14;border:1px solid #f0c797;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle;line-height:1.35}
+.src-tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle;line-height:1.35}
+.src-tag.wx{background:#fdf0e6;color:#c2571a;border:1px solid #f3cbb0}
+.src-tag.online{background:#edf6f1;color:#38775a;border:1px solid #c5e2d3}
+.exphint{font-size:11.5px;color:#98938c;margin-left:4px}
+.ctime{font-size:11.5px;color:#9e9fa3;white-space:nowrap}
+.csub{font-size:12.3px;color:#82858a;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prefix{color:var(--red);font-weight:600;margin-right:4px}
+.prefix.ai{color:var(--green)}
+.prefix.wait{color:var(--blue)}
+.ghost-pill-btn{border:1px solid var(--red);color:var(--red);font-size:12px;padding:4px 10px;border-radius:15px;white-space:nowrap;flex:none}
+.ghost-pill-btn.gray{border-color:#dad7d0;color:#6f6b65}
+.ghost-pill-btn.green{border-color:#b8dcc9;color:var(--green);background:var(--green-bg)}
+.revisit-badge{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:14px;white-space:nowrap;flex:none}
+.revisit-badge.online{background:var(--green-bg);color:var(--green)}
+.revisit-badge.wx{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.revisit-badge.offline{background:var(--blue-bg);color:var(--blue)}
+.textbtn{color:var(--red-dark);padding:4px 0;font-size:12px;font-weight:600;white-space:nowrap}
+
+.bottom-cta{background:#fff;padding:10px 16px 12px;border-top:1px solid #f0efec;flex:none}
+.cta-main{width:100%;height:44px;background:var(--red);color:#fff;font-size:15px;font-weight:600;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px}
+.cta-main:hover:not(:disabled){background:var(--red-dark)}
+
+/* 我的咨询（100%纯净单医生维度 · 48h付费图文问诊室） */
+.consult-top{background:#fff;display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 14px;border-bottom:1px solid var(--line);flex:none}
+.top-tabs{display:flex;align-items:center;gap:26px;margin:0 auto;padding-left:34px}
+.top-tabs span{font-size:16px;color:#989a9e;padding:12px 0;position:relative}
+.top-tabs span.active{color:#1f2124;font-weight:700;font-size:17px}
+.top-tabs span.active:after{content:"";position:absolute;bottom:2px;left:20%;right:20%;height:3px;border-radius:3px;background:var(--red)}
+.stat4{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;padding:13px 4px;border-bottom:1px solid #f5f4f2}
+.stat4 button{font-size:13px;color:#444;border-right:1px solid #f0efec;padding:3px 0;text-align:center}
+.stat4 button:last-child{border-right:0}
+.stat4 b{color:var(--red);font-weight:600;margin:0 1px}
+.visit3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:10px 14px 14px;background:#fff}
+.vcard{background:#faf6f0;border-radius:10px;padding:11px 12px}
+.vcard b{font-size:16px;color:var(--red);display:block;margin-bottom:3px}
+.vcard span{font-size:12.5px;color:#595550}
+.sec-head{background:#fff;padding:8px 16px 10px;font-size:15px;font-weight:700;color:#222;border-bottom:1px solid #f5f4f2}
+.imrow{width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;background:#fff;border-bottom:1px solid #f5f4f2;text-align:left}
+.avwrap{position:relative;flex:none;width:46px;height:48px;display:flex;flex-direction:column;align-items:center}
+.avtag{position:absolute;bottom:-2px;background:#fff;border:1px solid #9ab4dc;color:#4e77b3;font-size:9.5px;padding:0 5px;border-radius:8px;line-height:1.35;white-space:nowrap}
+.avtag.female{border-color:#dfa69b;color:#c96553}
+.badge-num{position:absolute;top:-2px;right:-2px;background:#e24c3b;color:#fff;font-size:10px;font-weight:600;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:10px;padding:0 4px;border:1.5px solid #fff}
+.imtitle{font-size:15.5px;font-weight:500;color:#222}
+.imtag{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.imsub{font-size:13px;color:#8e9094;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 方案B：独立《诊后随访室》 & 原48h问诊室双轨隔离样式 */
+.chat-head{background:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px 6px;flex:none}
+.chat-head h2{font-size:16px;font-weight:600;display:flex;align-items:center;flex-wrap:wrap;gap:2px}
+.room-pill{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--green-bg);color:var(--green);margin-left:5px}
+.room-pill.limit48{background:#f2f2f2;color:#777}
+.chat-subnav{background:#fff;display:flex;align-items:center;gap:14px;padding:6px 14px 9px;border-bottom:1px solid #ecebe8;flex:none;font-size:12.8px;color:#8d7558}
+.chat-subnav button:hover{color:var(--red-dark)}
+.chat-count-box{margin-left:auto;border:1px solid #e5cfc7;color:#c96855;font-size:10.5px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.window-guard-bar{padding:6px 12px;font-size:11.3px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;border-bottom:1px solid #ebe6dc;background:#f8f5ef;color:#6e6353}
+.window-guard-bar.open{background:#eef7f2;border-bottom-color:#d6ebe0;color:#2e6b4e}
+.guard-link{font-size:11px;font-weight:600;color:var(--red-dark);background:#fff;border:1px solid #e5c6bc;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.chat-stage-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.chat-area{padding:12px 14px 18px;background:#f5f5f5}
+.chat-area.has-fab{padding-bottom:62px}
+.wx-paste-fab{position:absolute;right:12px;bottom:12px;z-index:12;display:inline-flex;align-items:center;gap:5px;background:#fff;color:var(--red-dark);border:1.5px solid var(--red);border-radius:20px;padding:7px 13px;font-size:12.5px;font-weight:700;box-shadow:0 5px 16px rgba(216,92,71,.2)}
+.wx-paste-fab:hover{background:var(--red-bg)}
+.wx-paste-fab svg{width:15px;height:15px;color:var(--red)}
+.chat-wx-imgs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chat-wx-imgs img{max-width:168px;max-height:210px;height:auto;border-radius:7px;border:1px solid #e3e0da;display:block;cursor:zoom-in}
+.up-zone{margin-top:9px;background:#fff;border:1.5px dashed #dfd9cf;border-radius:10px;padding:10px 12px}
+.up-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.up-trig{display:inline-flex;align-items:center;gap:6px;background:#fff5f2;color:var(--red-dark);border:1px solid #f0cbc1;padding:6px 11px;border-radius:7px;font-size:12.5px;font-weight:600}
+.up-trig svg{width:16px;height:16px}
+.thumb-list{display:flex;gap:9px;flex-wrap:wrap;margin-top:9px}
+.thumb-item{position:relative;width:76px;height:96px;border-radius:8px;overflow:hidden;border:1px solid #e2ddd4;background:#f4f3f0}
+.thumb-item img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.thumb-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sample-sec{margin-bottom:9px}
+.sample-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.s-chip{background:#fff;border:1px solid #e5dfd6;border-radius:7px;padding:5px 9px;font-size:11.5px;color:#4a4640;display:inline-flex;align-items:center;gap:4px}
+.s-chip.img-chip{border-color:#cfe2d7;background:#f4fbf7;color:#2c684b}
+.s-chip:hover{border-color:var(--red);color:var(--red-dark)}
+.ai-res-card{margin-top:11px;background:#fff;border:1px solid #ead8cf;border-radius:11px;padding:12px}
+.ai-res-pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--red-bg);color:var(--red-dark)}
+.ai-res-pill.good{background:var(--green-bg);color:var(--green)}
+.ai-res-pill.booked{background:var(--blue-bg);color:var(--blue)}
+.img-zoom-mask{position:absolute;inset:34px 0 0;background:rgba(0,0,0,.82);z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+.img-zoom-mask img{max-width:100%;max-height:78%;height:auto;border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.5)}
+.time-chip{display:table;margin:6px auto 12px;background:#dedad3;color:#5c564e;font-size:11px;padding:3px 10px;border-radius:10px}
+.follow-divider{display:flex;align-items:center;gap:10px;margin:14px 4px;color:#9b948a;font-size:11px}
+.follow-divider:before,.follow-divider:after{content:"";flex:1;height:1px;background:#e2ddd5}
+.msg-row{display:flex;gap:9px;margin:13px 0;align-items:flex-start}
+.msg-row.right{flex-direction:row-reverse}
+.msg-col{max-width:80%}
+.msg-tag{font-size:10.5px;color:#999;margin-bottom:4px}
+.msg-row.right .msg-tag{text-align:right}
+.bub{background:#fff;color:#222;padding:11px 13px;border-radius:10px;font-size:13.8px;line-height:1.58;word-break:break-word;box-shadow:0 1px 2px #00000006}
+.msg-row.right .bub.human{background:var(--red);color:#fff}
+.msg-row.right .bub.aibub{background:#fff9f2;color:#333;border:1px solid #eadcc9}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#9a7b52;background:#f5ede0;padding:1px 6px;border-radius:4px;margin-bottom:5px;font-weight:600}
+.rx-card{background:#fff;border-radius:10px;padding:13px 14px;margin:10px 0;box-shadow:0 1px 4px #00000008;position:relative;overflow:hidden}
+.rx-card:before{content:"";position:absolute;left:0;top:13px;width:4px;height:20px;background:var(--red);border-radius:0 2px 2px 0}
+.rx-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px}
+.rx-head b{font-size:15px;color:#222}
+.rx-head span{font-size:11.5px;color:#777}
+.rx-dash{border-top:1px dashed #dcdcdc;margin:9px 0}
+.rx-btn{width:100%;height:35px;background:var(--tan);color:#fff;border-radius:6px;font-size:13px;font-weight:500;margin-top:10px}
+
+/* 复诊挂号通道专属卡片（兼容微信转方提示） */
+.reg-card{background:linear-gradient(180deg,#fff9f6 0%,#ffffff 46%);border:1px solid #efd5cc;border-radius:11px;padding:12px 13px;margin:8px 0;box-shadow:0 2px 8px #d85c470d;position:relative;overflow:hidden}
+.reg-card:before{content:"";position:absolute;left:0;top:12px;width:4px;height:20px;background:var(--red);border-radius:0 2px 2px 0}
+.reg-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--red-dark);background:var(--red-bg);padding:2px 7px;border-radius:4px}
+.reg-doc{display:flex;align-items:center;gap:10px;margin:9px 0;padding:8px 9px;background:#faf7f3;border-radius:8px}
+.reg-btn{width:100%;height:35px;background:var(--red);color:#fff;border-radius:6px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:4px}
+.reg-mini-preview{margin-top:8px;background:#fffaf7;border:1px dashed #e6bfb2;border-radius:8px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* 上次处方药材+克数图片 */
+.rx-img-box{margin-top:9px;background:#fcfaf5;border:1px solid #e2d8c5;border-radius:9px;padding:10px 11px;position:relative}
+.rx-img-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed #ddd2be;padding-bottom:6px;margin-bottom:7px;font-size:11.5px;color:#786851}
+.rx-img-head b{color:#3c3224;font-size:12.5px}
+.herb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 8px;font-size:12px;color:#2f2922;font-family:"STKaiti","KaiTi",-apple-system,sans-serif}
+.herb-item{display:flex;justify-content:space-between;background:#fff;padding:3px 6px;border-radius:4px;border:1px solid #efe9dd}
+.herb-item em{font-style:normal;color:#8a5a36;font-family:-apple-system,sans-serif;font-size:11px;font-weight:600}
+.rx-img-foot{margin-top:7px;padding-top:5px;border-top:1px dashed #ddd2be;display:flex;justify-content:space-between;font-size:11px;color:#887a66}
+
+/* 个性化健康宣教结构化卡片 */
+.edu-card{background:#fffdf9;border:1px solid #e6d7c1;border-radius:10px;padding:12px 13px;margin:10px 0;position:relative;overflow:hidden}
+.edu-card:before{content:"";position:absolute;left:0;top:12px;width:4px;height:20px;background:var(--green);border-radius:0 2px 2px 0}
+.edu-sec{margin-top:8px;padding-top:7px;border-top:1px dashed #ebe3d6;font-size:12.5px;line-height:1.6;color:#3d3a36}
+.edu-sec b{color:var(--green);font-weight:600}
+
+.ai-dock{background:#fffaf4;border-top:1px solid #eadfce;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;font-size:12px;color:#786346}
+.ai-dock-btns{display:flex;gap:6px;flex:none}
+.dock-btn{background:#fff;border:1px solid #dfc9b0;color:#84633b;padding:5px 9px;border-radius:6px;font-size:11.5px;font-weight:600}
+.dock-btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.chat-tools{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #ededed;padding:8px 4px 5px;flex:none}
+.chat-tools button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#555}
+.chat-tools svg{width:22px;height:22px;color:#666}
+.chat-inputbar{display:flex;align-items:center;gap:7px;background:#fff;border-top:1px solid #efefef;padding:7px 12px 9px;flex:none}
+.chat-inputbar input{flex:1;border:0;background:#f4f3ef;height:36px;border-radius:6px;padding:0 11px;font-size:13px;outline:none}
+.quick-chip-btn{background:#f7f4ee;border:1px solid #e4ddd1;color:#6d6355;font-size:12px;padding:0 9px;height:36px;border-radius:6px;font-weight:600;white-space:nowrap}
+
+/* 个人中心与两级设置 */
+.me-card{background:#fff;padding:18px 18px 16px}
+.me-lv{background:#fbf3e4;color:#c79347;font-size:11px;padding:2px 7px;border-radius:4px;margin-left:6px;font-weight:500}
+.me-grid{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px;text-align:center}
+.me-grid div{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12.5px;color:#333}
+.me-ico{width:36px;height:36px;border-radius:10px;background:#fdf0ec;color:var(--red);display:flex;align-items:center;justify-content:center}
+.invite-bar{margin:10px 12px;background:linear-gradient(90deg,#fdf3e7,#faead6);border-radius:10px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center}
+.invite-bar b{font-size:16px;color:#5c3d1e;letter-spacing:1px}
+.invite-bar span{font-size:12.5px;color:#c97a32;font-weight:600}
+.me-list{background:#fff}
+.me-row{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #f5f4f2;text-align:left;font-size:15px;color:#222}
+.me-row svg.lead{color:#444;width:20px;height:20px}
+.new-pill{background:var(--red);color:#fff;font-size:10.5px;padding:1px 6px;border-radius:5px;margin-left:6px}
+.unbind-btn{display:block;width:66%;margin:22px auto;background:#fff;color:var(--red);height:44px;border-radius:22px;font-size:15px;font-weight:500;box-shadow:0 2px 10px #00000006}
+
+.set-wrap{padding:12px 14px 24px}
+.scard{background:#fff;border-radius:12px;padding:15px;margin-bottom:11px}
+.switch{width:46px;height:26px;background:#d8d8d8;border-radius:20px;padding:3px;display:flex;align-items:center;flex:none;transition:background .15s}
+.switch:before{content:"";width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .15s}
+.switch.on{background:var(--red)}
+.switch.on:before{transform:translateX(20px)}
+.chipbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.chip{padding:6px 11px;border-radius:7px;background:#f5f4f1;color:#555;font-size:12.5px;border:1px solid transparent}
+.chip.active{background:var(--red-bg);border-color:var(--red);color:var(--red-dark);font-weight:600}
+
+/* 弹窗 */
+.overlay{position:absolute;inset:34px 0 0;background:#00000055;z-index:30;display:flex;align-items:flex-end;animation:fade .14s}
+.sheet{width:100%;background:#f7f6f4;border-radius:18px 18px 0 0;max-height:90%;display:flex;flex-direction:column;overflow:hidden;animation:rise .18s}
+.sheet.tall{height:88%}
+.sheethead{background:#fff;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;flex:none}
+.sheethead h3{font-size:15.5px;font-weight:600}
+.sheetbody{padding:14px 16px 18px;overflow:auto;flex:1}
+.sheetfoot{background:#fff;padding:11px 16px 16px;border-top:1px solid #eee;display:flex;flex-direction:column;gap:8px;flex:none}
+.btn{height:42px;border-radius:8px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;background:var(--red);color:#fff}
+.btn.secondary{background:#fff;color:var(--red);border:1px solid #e5b7ab}
+.plainbox{background:#fff;border:1px solid #e5dfd6;border-radius:9px;padding:11px 12px;font-size:12.8px;line-height:1.65;white-space:pre-wrap;color:#333}
+.choice{width:100%;background:#fff;border:1px solid #eae7e1;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.choice.selected{border-color:var(--red);background:#fffaf9}
+.textarea{width:100%;border:1px solid #e2dfd9;border-radius:8px;padding:10px;background:#fff;font-size:12.8px;line-height:1.6;min-height:92px;resize:vertical}
+.iconbtn{display:flex;align-items:center;justify-content:center;min-width:34px;min-height:36px;padding:5px;border-radius:10px}
+.edu-tag-pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:5px;font-weight:600;background:var(--red-bg);color:var(--red-dark)}
+.edu-tag-pill.auto{background:var(--green-bg);color:var(--green)}
+
+.floattoast{position:absolute;left:22px;right:22px;bottom:84px;z-index:60;pointer-events:none;display:flex;justify-content:center}
+.floattoast span{background:#2c2c2ced;color:#fff;padding:10px 15px;border-radius:8px;font-size:12.5px;line-height:1.5;text-align:center;box-shadow:0 4px 16px #0003}
+
+@keyframes rise{from{transform:translateY(18px);opacity:.8}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:.3}to{opacity:1}}
+@media(max-width:520px){
+  body{background:#fff}
+  .layout{display:block;padding:0}
+  .phone{width:100%;height:100dvh;min-height:0;border-radius:0;box-shadow:none}
+  .overlay{top:34px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone">
+    <div class="statusbar"><span>17:18</span><span>5G ▮▮▮ <b class="bat">100</b></span></div>
+    <div id="app" class="app"></div>
+    <div class="homebar"></div>
+    <div id="modal"></div>
+    <div id="toast" class="floattoast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const I = {
+  back:'m15 5-7 7 7 7',chev:'m9 5 7 7-7 7',down:'m6 9 6 6 6-6',close:'m6 6 12 12M18 6 6 18',
+  check:'m5 12 4 4L19 6',search:'M21 21l-4.5-4.5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',
+  chat:'M4 4h16v12H8l-4 4V4Z',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a7 7 0 0 1 14 0v2',
+  home:'m3 10 9-7 9 7v11h-6v-6H9v6H3V10Z',book:'M5 3h14v18H5V3Zm4 0v18',
+  clinic:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 5v8m-4-4h8',
+  copy:'M9 9h10v11H9V9M5 15H4V4h10v1',lock:'M5 10h14v10H5V10Zm3 0V7a4 4 0 0 1 8 0v3',
+  doc:'M6 3h9l4 4v14H6V3Zm8 0v5h5M9 12h6M9 16h4',
+  edit:'m4 16 11-11 4 4-11 11H4v-4Z',phone:'M6 3 3 5c-1 8 8 17 16 16l2-3-5-4-3 3-6-6 3-3-4-5Z',
+  plus:'M12 5v14M5 12h14',pc:'M3 4h18v12H3V4Zm6 16h6m-3-4v4',
+  headset:'M4 13v-1a8 8 0 0 1 16 0v1m-2 0v5h-2v-5h2ZM6 13v5h2v-5H6Z',
+  gear:'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 3v2m0 14v2M3 12h2m14 0h2m-2.8-6.2-1.4 1.4M7.2 16.8l-1.4 1.4m0-12.4 1.4 1.4m9.6 9.6 1.4 1.4',
+  eye:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6Zm10-2.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+  spark:'m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z',
+  qr:'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 3h6m-3-3v6',
+  cam:'M4 7h3l2-2h6l2 2h3v12H4V7Zm8 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z',
+  cal:'M4 5h16v15H4V5Zm4-3v4m8-4v4M4 10h16',
+  img:'M4 5h16v14H4V5Zm3 9 3-3 3 3 4-4 3 3M8.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z',
+  refresh:'M20 11a8 8 0 1 0 2 5.3M20 4v7h-7'
+};
+function icon(n,cl=''){return '<svg class="'+cl+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(I[n]||I.doc)+'"/></svg>';}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function nowTime(){return new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
+function firstOrderTag(p){return (p && p.isFirstOrder) ? '<span class="first-tag" title="互医首次挂号/首单患者">首单</span>' : '';}
+function rxSourceTag(p, showOnline){
+  if (!p) return '';
+  if (p.rxSource === 'wx_transfer') return '<span class="src-tag wx">微信转方</span>';
+  if (showOnline) return '<span class="src-tag online">线上问诊</span>';
+  return '';
+}
+function canPasteWechatReply(p){
+  if (!p || !db.aiMasterOn || !db.experts[p.expert]?.aiOn) return false;
+  return (p.queue === 'day3' && p.day3State === 'need' && p.day3Type === 'timeout') ||
+         (p.queue === 'invite');
+}
+function isReplyWindowOpen(p){
+  if (!p) return false;
+  return (p.queue === 'day3' && p.day3State === 'need') || Boolean(p.manualWindowOpen);
+}
+function buildWxScreenshotSvg(pName, staffAsk, patientReply, timeStr){
+  const wrap = (str, max) => {
+    const out = [];
+    for (let i = 0; i < str.length; i += max) out.push(str.slice(i, i + max));
+    return out.slice(0, 4);
+  };
+  const askLines = wrap(staffAsk, 15);
+  const repLines = wrap(patientReply, 15);
+  const askH = 26 + askLines.length * 19;
+  const repY = 104 + askH + 18;
+  const repH = 26 + repLines.length * 19;
+  const totalH = Math.max(296, repY + repH + 44);
+  const escXml = x => String(x).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="'+totalH+'" viewBox="0 0 320 '+totalH+'">' +
+    '<rect width="320" height="'+totalH+'" fill="#ededed"/>' +
+    '<rect width="320" height="44" fill="#f7f7f7"/>' +
+    '<text x="16" y="27" font-size="14" fill="#181818" font-family="PingFang SC,Microsoft YaHei,sans-serif" font-weight="600">&lt;  '+escXml(pName)+'（微信）</text>' +
+    '<text x="292" y="26" font-size="16" fill="#181818" font-family="sans-serif">···</text>' +
+    '<line x1="0" y1="44" x2="320" y2="44" stroke="#dcdcdc"/>' +
+    '<rect x="116" y="56" width="88" height="20" rx="4" fill="#dadada"/>' +
+    '<text x="160" y="70" font-size="10.5" fill="#666" text-anchor="middle" font-family="sans-serif">'+escXml(timeStr||'今天 16:12')+'</text>' +
+    '<rect x="64" y="90" width="204" height="'+askH+'" rx="7" fill="#95ec69"/>' +
+    askLines.map((ln, idx) => '<text x="76" y="'+(111 + idx*19)+'" font-size="12.5" fill="#111" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+escXml(ln)+'</text>').join('') +
+    '<rect x="276" y="90" width="32" height="32" rx="5" fill="#d85c47"/>' +
+    '<text x="292" y="111" font-size="12" fill="#fff" text-anchor="middle" font-family="PingFang SC,sans-serif" font-weight="700">医助</text>' +
+    '<rect x="12" y="'+repY+'" width="32" height="32" rx="5" fill="#5b8cc4"/>' +
+    '<text x="28" y="'+(repY+21)+'" font-size="12.5" fill="#fff" text-anchor="middle" font-family="PingFang SC,sans-serif" font-weight="700">'+escXml(pName.slice(0,1))+'</text>' +
+    '<rect x="52" y="'+repY+'" width="214" height="'+repH+'" rx="7" fill="#ffffff"/>' +
+    repLines.map((ln, idx) => '<text x="64" y="'+(repY + 21 + idx*19)+'" font-size="12.5" fill="#111" font-family="PingFang SC,Microsoft YaHei,sans-serif">'+escXml(ln)+'</text>').join('') +
+  '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+const OBJECTIONS = [
+  {key:'未回复',   short:'断药前关怀+支持挂号或微信转方'},
+  {key:'费用顾虑', short:'推饮片自煎省代煎费'},
+  {key:'时间冲突', short:'推线上复诊或微信转方免跑腿'},
+  {key:'见效较慢', short:'慢病疗程解释+针对调方'},
+  {key:'疗效不满', short:'防投诉锁止·禁入批量群发'}
+];
+
+/* 纯内存态初始化：每次F5刷新均100%恢复初始演示数据 */
+function initialData(){
+  return {
+    version: 14,
+    aiMasterOn: true,
+    currentDocId: 'ruan',
+    expertFilter: 'all',
+    globalQuietNight: true,
+    globalAntiComplaint: true,
+    experts: {
+      ruan: {
+        id:'ruan', name:'阮岩', title:'主任医师', short:'阮岩主任', hospital:'广州中医药大学第一附属医院',
+        slots:'周四上午、周六下午', patientsTotal:'5442', rxTotal:'274.8k',
+        aiOn:true, eduAutoOn:true, inviteAutoOn:true, day3Offset:3, day3Time:'10:00', payHours:2, inviteLead:1, inviteTime:'10:00',
+        baseCohort:52, basePaid:23, legacyRevisitCount:308
+      },
+      wang: {
+        id:'wang', name:'王明华', title:'主任中医师', short:'王明华主任', hospital:'固生堂深圳竹子林分院',
+        slots:'周三下午、周五上午', patientsTotal:'3810', rxTotal:'162.4k',
+        aiOn:true, eduAutoOn:true, inviteAutoOn:true, day3Offset:3, day3Time:'10:00', payHours:2, inviteLead:2, inviteTime:'10:00',
+        baseCohort:40, basePaid:17, legacyRevisitCount:196
+      },
+      liu: {
+        id:'liu', name:'刘建国', title:'主任中医师', short:'刘建国主任', hospital:'固生堂广州东山分院',
+        slots:'周五全天、周日上午', patientsTotal:'4120', rxTotal:'198.1k',
+        aiOn:true, eduAutoOn:true, inviteAutoOn:true, day3Offset:2, day3Time:'15:00', payHours:2, inviteLead:1, inviteTime:'15:00',
+        baseCohort:28, basePaid:11, legacyRevisitCount:215
+      }
+    },
+    paidAdded: {ruan:0, wang:0, liu:0},
+    firstVisitPatients: [
+      {id:'fv1', name:'廖春凤', sex:'女', age:29, expert:'ruan', color:'rose', isFirstOrder:true, status:'unprescribed', time:'15:10', sub:'[48h付费图文诊室] 首次互医挂号，等待专家首次开方'},
+      {id:'fv2', name:'陈璟一', sex:'男', age:7,  expert:'ruan', color:'blue', isFirstOrder:true, status:'unpaid', time:'14:50', sub:'[48h付费图文诊室] 首次互医挂号已开方，待支付'}
+    ],
+    patients: [
+      // ==================== 1. 待成单（双来源汇合：线上问诊开方 + 医生微信转方） ====================
+      {
+        id:'p1', name:'吴予砚', sex:'男', age:3, city:'广东省东莞市', color:'blue', expert:'ruan', isFirstOrder:false,
+        rxSource:'online', consult48hState:'进行中（剩余39h关单）',
+        consult48hNote:'家长昨日购买阮岩主任图文问诊挂号复诊，上传患儿晨起流清涕描述，阮主任已于10:07开具二诊处方。',
+        dx:'小儿鼻鼽（肺脾气虚证）', queue:'deal', dealState:'unpaid',
+        alsoRevisited:true, revisitChannel:'online',
+        rxTime:'12月25日 10:07', timeLabel:'开方 10:07',
+        rxDetail:'通窍止涕鼻舒颗粒 + 苍耳子散加减（共7剂，总价150.5元）',
+        eduData:{
+          usage:'颗粒剂每日2次，早晚饭后30分钟用80ml温开水冲匀温服；若遇轻微喷嚏流清涕属排寒反应，勿擅自停药。',
+          taboo:'严禁冰镇饮料、雪糕、甜腻糖果及虾蟹海鲜发物，避免空调冷风直吹后颈。',
+          lifestyle:'每日早晚用搓热双手轻揉鼻翼两侧「迎香穴」各30次；食疗可煮山药小米粥固护小儿脾肺。'
+        },
+        prefix:'[AI已催付]',
+        summary:'线上挂号二诊开方满2h AI已催付，现超5h仍未支付',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'10:07', text:'处方快照（线上问诊）：通窍止涕鼻舒颗粒 + 苍耳子散加减（7剂）'},
+          {divider:'诊后随访室 · 处方签发满2h AI主动催付'},
+          {by:'ai', time:'12:07', text:'您好，我是阮岩主任团队AI随访助手。阮主任为吴予砚开具的复诊方案尚未支付，早一点完成支付药房可赶在今日寄出，避免断药影响恢复哦~'}
+        ]
+      },
+      {
+        id:'p7b', name:'何静姝', sex:'女', age:28, city:'广东省广州市', color:'rose', expert:'liu', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（医生微信转方）',
+        consult48hNote:'患者直接在微信联系刘建国主任团队续方，刘主任使用互医App「微信转方」开具二诊处方并转发购药卡至患者微信。因未购买图文问诊单，无48h原诊室，直接由本《诊后随访室》承接催付及购药后宣教回访。',
+        dx:'月经后期（气滞痰阻证）', queue:'deal', dealState:'unpaid',
+        alsoRevisited:false,
+        rxTime:'12月25日 11:10', timeLabel:'转方 11:10',
+        rxDetail:'苍附导痰丸加减（代煎7剂，总价242.0元）',
+        eduData:{
+          usage:'代煎药袋放冰箱冷藏，每日早晚饭后半小时隔水烫温服用，经期如量多可留言确认。',
+          taboo:'忌冰奶茶、甜腻糕点及熬夜久坐，保持肝气舒畅。',
+          lifestyle:'每日快走25分钟促气血运行；食疗可用陈皮5g、玫瑰花4朵温水代茶饮。'
+        },
+        prefix:'[微信转方·AI已催付]',
+        summary:'医生微信转方已移出邀约池，满2h未付（购药后计入已复诊）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'11:10', text:'处方快照（微信转方）：苍附导痰丸加减（代煎7剂）'},
+          {divider:'诊后随访室 · 微信转方满2h AI主动催付'},
+          {by:'ai', time:'13:10', text:'您好，刘建国主任已通过【微信转方】为您开好本次调周处方。请点开微信转方卡片或上方【处方单】完成支付，药房今日即可安排煎配顺丰寄出~'}
+        ]
+      },
+      {
+        id:'p2', name:'张璟言', sex:'男', age:4, city:'广东省深圳市', color:'green', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'进行中（剩余41h关单）',
+        consult48hNote:'患儿首次在固生堂互医挂图文问诊号，阮岩主任辨证为痰热淤结证并开具首单代煎汤剂。',
+        dx:'小儿腺样体肥大（痰热淤结证）', queue:'deal', dealState:'unpaid',
+        rxTime:'12月25日 11:20', timeLabel:'开方 11:20',
+        rxDetail:'代煎汤剂方案：清热散结方（共7剂，总价238.0元）',
+        eduData:{
+          usage:'代煎药袋收到后请放冰箱冷藏，每次取1袋连袋泡入热水中烫温（约40℃），早晚饭后40分钟温服。',
+          taboo:'忌食炸鸡薯条、巧克力、荔枝芒果等热性甜腻食物，睡前2小时勿进食以防积食生热。',
+          lifestyle:'白天鼓励慢跑或跳绳15分钟促气血宣通；食疗可用陈皮5g、炒麦芽10g煮水代茶消积化痰。'
+        },
+        prefix:'[AI已催付]',
+        summary:'首次互医挂号 · 13:20 AI已主动发购药提醒，暂未支付',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'11:20', text:'处方快照（线上问诊）：代煎汤剂 · 清热散结方（7剂）'},
+          {divider:'诊后随访室 · 处方签发满2h AI主动催付'},
+          {by:'ai', time:'13:20', text:'您好，阮岩主任为您定制的代煎汤剂方案已审核完毕，点击上方【处方单-查看处方详情】即可支付配药~'}
+        ]
+      },
+      {
+        id:'p2b', name:'郑秋月', sex:'女', age:36, city:'广东省深圳市', color:'rose', expert:'wang', isFirstOrder:true,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（门诊首转微信转方）',
+        consult48hNote:'线下门诊老患者首次通过王明华主任「微信转方」在互医生成处方单，属互医首单患者。',
+        dx:'月经量少（气血两虚证）', queue:'deal', dealState:'unpaid',
+        rxTime:'12月25日 10:40', timeLabel:'转方 10:40',
+        rxDetail:'八珍汤加减（共7剂，总价286.0元）',
+        eduData:{
+          usage:'每日1剂分早晚2次饭后温服；若服药期间适逢月经来潮且经量明显增多，可在随访室或微信确认是否暂缓。',
+          taboo:'忌冰咖啡、冰奶茶、苦瓜绿豆等寒凉生冷之品，忌浓茶与白萝卜以免影响补气药效。',
+          lifestyle:'每晚23点前入睡养肝血，睡前用40℃温水泡脚15分钟；食疗可炖红枣桂圆枸杞乌鸡汤辅助养血。'
+        },
+        prefix:'[微信转方·AI已催付]',
+        summary:'首次互医微信转方开单 · 12:40 AI已提醒购药，超4h未付',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'10:40', text:'处方快照（微信转方）：八珍汤加减（7剂）'},
+          {divider:'诊后随访室 · 微信转方满2h AI主动催付'},
+          {by:'ai', time:'12:40', text:'您好，王明华主任已为您开具中药调理转方单，请点开微信转方卡片或上方处方单完成支付以便今日煎配发出。'}
+        ]
+      },
+
+      // 待开方：仅线上图文/视频问诊挂号患者（微信转方已前置开方直接入待购药）
+      {
+        id:'p3', name:'陈建国', sex:'男', age:54, city:'广东省广州市', color:'sand', expert:'ruan', isFirstOrder:false,
+        rxSource:'online', consult48hState:'进行中（4h前挂号，48h内活跃）',
+        consult48hNote:'患者11:30在48h图文问诊室留言：“阮主任，上次7副喝完了，鼻子通气好多了，就是这两天喉咙有点干，想继续开第二周的药。”',
+        dx:'鼻渊（肺经风热夹阴虚证）', lastSyndrome:'鼻渊（肺经风热夹阴虚证）',
+        queue:'deal', dealState:'unprescribed',
+        alsoRevisited:true, revisitChannel:'online',
+        timeLabel:'待开方 4h',
+        oldRx:'苍耳子散合玄麦甘桔汤（7剂）',
+        lastRxDate:'2026-12-18',
+        lastRxDose:'共7剂 · 每日1剂，水煎分早晚2次温服',
+        lastHerbs:[
+          ['苍耳子','10g'],['辛夷(包煎)','10g'],['白芷','12g'],
+          ['薄荷(后下)','6g'],['玄参','15g'],['麦冬','15g'],
+          ['生地黄','15g'],['桔梗','10g'],['甘草','6g']
+        ],
+        hasChatContext:true,
+        thisSituation:'患者问诊室反馈首方7剂服完鼻子通气明显好转，近两日喉咙偏干，申请续开第二周中药。',
+        prefix:'',
+        summary:'线上挂号复诊待开方 · 问诊室反馈鼻塞好转、近两日咽干',
+        urged:false,
+        messages:[
+          {by:'doc', sender:'上次处方快照', rxCard:true, time:'7天前', text:'首单处方快照：苍耳子散合玄麦甘桔汤（7剂）'},
+          {divider:'患者已购买线上图文问诊挂号 · 等待专家开方'},
+          {by:'patient', wxSource:'同步自48h图文问诊室', time:'11:30', text:'阮主任，上次7副喝完了，鼻子通气好多了，就是这两天喉咙有点干，想继续开第二周的药。'}
+        ]
+      },
+      {
+        id:'p4', name:'赵雅芝', sex:'女', age:46, city:'广东省深圳市', color:'rose', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'进行中（2.5h前首次挂号，暂无留言）',
+        consult48hNote:'门诊老患者今日首次在互医App购买图文问诊挂号，48h图文问诊室内暂未发送病情文字或图片。',
+        dx:'不寐（肝血亏虚、心肾不交证）', lastSyndrome:'不寐（肝血亏虚、心肾不交证）',
+        queue:'deal', dealState:'unprescribed',
+        timeLabel:'待开方 2.5h',
+        oldRx:'酸枣仁汤合交泰丸（7剂）',
+        lastRxDate:'2026-12-18（门诊）',
+        lastRxDose:'共7剂 · 每日1剂，午后及睡前1小时温服',
+        lastHerbs:[
+          ['炒酸枣仁','20g'],['知母','12g'],['茯神','15g'],
+          ['川芎','9g'],['黄连','3g'],['肉桂(后下)','2g'],
+          ['夜交藤','20g'],['煅龙骨(先煎)','20g'],['炙甘草','6g']
+        ],
+        hasChatContext:false,
+        thisSituation:'待补充',
+        prefix:'',
+        summary:'门诊老患首次来互医挂号待开方 · 问诊室暂无留言（待补充）',
+        urged:false,
+        messages:[
+          {by:'doc', sender:'门诊历史处方快照', rxCard:true, time:'7天前·门诊', text:'线下门诊处方同步：酸枣仁汤合交泰丸（7剂）'},
+          {divider:'患者首次来互医挂号（48h问诊室暂未发消息）'}
+        ]
+      },
+      {
+        id:'p5', name:'周子轩', sex:'男', age:7, city:'广东省广州市', color:'blue', expert:'liu', isFirstOrder:false,
+        rxSource:'online', consult48hState:'进行中（3h前挂号，48h内活跃）',
+        consult48hNote:'家长在48h图文问诊室反馈：“刘主任，5副喝完晚上已经不咳了，吃饭胃口也好了，想再开5副调脾胃巩固一下。”',
+        dx:'小儿积滞咳嗽（脾虚痰食阻肺证）', lastSyndrome:'小儿积滞咳嗽（脾虚痰食阻肺证）',
+        queue:'deal', dealState:'unprescribed',
+        timeLabel:'待开方 3h',
+        oldRx:'保和丸合止嗽散加减（5剂）',
+        lastRxDate:'2026-12-20',
+        lastRxDose:'共5剂 · 每日1剂，早晚饭后温服',
+        lastHerbs:[
+          ['焦山楂','10g'],['炒神曲','10g'],['炒麦芽','12g'],
+          ['茯苓','10g'],['陈皮','6g'],['法半夏','6g'],
+          ['百部','8g'],['紫菀','8g'],['炙甘草','5g']
+        ],
+        hasChatContext:true,
+        thisSituation:'家长问诊室反馈5剂喝完夜间已不咳嗽、胃口恢复，想再开5剂调脾胃巩固。',
+        prefix:'',
+        summary:'线上复诊待开方 · 家长反馈夜咳已止、求调脾胃巩固',
+        urged:false,
+        messages:[
+          {by:'doc', sender:'上次处方快照', rxCard:true, time:'5天前', text:'首单处方快照：保和丸合止嗽散加减（5剂）'},
+          {divider:'患者已购买线上图文问诊挂号 · 等待专家开方'},
+          {by:'patient', wxSource:'同步自48h图文问诊室', time:'12:40', text:'刘主任，5副喝完晚上已经不咳了，吃饭胃口也好了，想再开5副调脾胃巩固一下。'}
+        ]
+      },
+
+      // ==================== 2. 患者宣教（线上挂号购药 + 微信转方购药 100%同轨进入） ====================
+      {
+        id:'e1', name:'林泽楷', sex:'男', age:6, city:'广东省广州市', color:'blue', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'进行中（首单刚购药）',
+        consult48hNote:'患儿首次互医图文问诊开方，家长于16:45完成支付。',
+        dx:'小儿过敏性咳嗽（风邪伏肺证）', queue:'edu', eduState:'pending', eduMoment:'购药后',
+        paidRecent:true, rxTime:'今日 16:45 支付', timeLabel:'购药20m·待确认',
+        rxDetail:'代煎汤剂：三拗汤合止嗽散加减（7剂，总价216.0元）',
+        eduData:{
+          usage:'药房正在煎配寄出；收到代煎药袋后放冰箱冷藏，每日早晚饭后半小时取1袋隔水烫温饮用。',
+          taboo:'严禁冷饮冰淇淋、柑橘甜食、油炸食品及鱼虾蟹类，夜间睡眠盖好肚脐防受凉。',
+          lifestyle:'午后阳光温和时户外散步20分钟，睡前顺时针摩腹50圈、轻推肺俞穴；食疗宜喝山药陈皮瘦肉汤。'
+        },
+        prefix:'[购药后·待确认]',
+        summary:'线上首单刚购药 · 需确认宣教文案（确认后收药AI自动发）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'16:30', text:'处方快照（线上问诊）：三拗汤合止嗽散加减（代煎7剂）'},
+          {divider:'患者已完成处方支付 · 待确认购药后宣教'}
+        ]
+      },
+      {
+        id:'e2b', name:'周雅琴', sex:'女', age:50, city:'广东省广州市', color:'sand', expert:'liu', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（微信转方已购药复诊）',
+        consult48hNote:'患者微信找刘建国主任复诊，刘主任使用「微信转方」开具二诊处方，患者16:25已在微信完成支付（已同步计入《已复诊-微信转方》）。',
+        dx:'慢性胃炎（脾胃气虚证）', queue:'edu', eduState:'pending', eduMoment:'购药后',
+        paidRecent:true, alsoRevisited:true, revisitChannel:'wx_transfer',
+        rxTime:'今日 16:25 转方支付', timeLabel:'转方购药·待确认',
+        rxDetail:'代煎汤剂：香砂六君子汤加减（7剂，总价198.0元）',
+        eduData:{
+          usage:'代煎汤剂每日1剂分早晚2次饭后半小时温服，小口慢饮助脾胃运化。',
+          taboo:'忌生冷硬食、糯米制品、浓茶咖啡及过饱进食，保持情绪舒畅。',
+          lifestyle:'饭后百步走（慢走20分钟），配合按揉足三里穴3分钟；食疗宜饮猴头菇山药小米粥。'
+        },
+        prefix:'[微信转方·待确认]',
+        summary:'微信转方刚购药完成二诊 · 请确认宣教（支持发随访室或复制回微信）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'16:05', text:'二诊处方快照（微信转方）：香砂六君子汤加减（代煎7剂）'},
+          {divider:'微信转方支付完成（已计入已复诊）· 待确认宣教'}
+        ]
+      },
+      {
+        id:'e2', name:'许慧敏', sex:'女', age:39, city:'广东省深圳市', color:'rose', expert:'wang', isFirstOrder:true,
+        rxSource:'online', consult48hState:'进行中（首单刚购药）',
+        consult48hNote:'患者首次互医线上问诊并选择饮片自煎，16:10完成支付。',
+        dx:'痛经（气滞血瘀证）', queue:'edu', eduState:'pending', eduMoment:'购药后',
+        paidRecent:true, rxTime:'今日 16:10 支付', timeLabel:'购药50m·待确认',
+        rxDetail:'饮片自煎：膈下逐瘀汤加减（7剂，总价245.0元）',
+        eduData:{
+          usage:'您本次选配饮片自煎，收到后每剂冷水浸泡30分钟，大火烧开转小火煎25分钟，分早晚饭后温服。',
+          taboo:'严禁生冷瓜果、冰镇饮品、酸涩收敛食物（如酸梅、柿子），避免久坐受寒与熬夜。',
+          lifestyle:'等药期间即可每日练习「八段锦」15分钟疏肝理气；食疗推荐玫瑰花5朵+山楂3片温水泡饮。'
+        },
+        prefix:'[购药后·待确认]',
+        summary:'刚支付饮片处方 · 请确认用药、忌口与八段锦食疗宣教文案',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'15:50', text:'处方快照（线上问诊）：膈下逐瘀汤加减（饮片自煎7剂）'},
+          {divider:'患者已完成处方支付 · 待确认购药后宣教'}
+        ]
+      },
+      {
+        id:'e3', name:'高建华', sex:'男', age:52, city:'广东省深圳市', color:'sand', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已到期自动关单',
+        consult48hNote:'原48h付费图文问诊单已于今日上午满48h自动关单归档；顺丰16:50签收后由独立《诊后随访室》无缝自动下发收药宣教。',
+        dx:'梅核气（痰气郁结证）', queue:'edu', eduState:'sent', eduMoment:'收到药',
+        rxTime:'前日购药', timeLabel:'顺丰签收·AI自动发',
+        rxDetail:'代煎汤剂：半夏厚朴汤合旋覆代赭汤（7剂）',
+        eduData:{
+          usage:'顺丰显示您已收到代煎中药：请立即放入冰箱0-5℃冷藏；每日早晚饭后1小时隔水加热温服。',
+          taboo:'忌辣椒、烈酒、浓茶、咖啡、糯米年糕等产酸食物，睡前3小时严禁进食夜宵。',
+          lifestyle:'晚饭后慢走散步25分钟切勿立刻平躺，睡眠适当垫高枕头防反流；食疗宜百合莲子银耳羹。'
+        },
+        prefix:'[收到药·AI已自动发]',
+        summary:'原问诊单已满48h关单 · 顺丰签收后AI在随访室自动下发收药宣教',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'2天前', text:'处方快照（线上问诊）：半夏厚朴汤合旋覆代赭汤（代煎7剂）'},
+          {divider:'顺丰签收触发 · 独立随访室AI自动发送收药宣教'},
+          {by:'ai', eduCard:true, autoSent:true, moment:'收到药', time:'今日 16:50', usage:'顺丰显示您已收到代煎中药：请立即放入冰箱0-5℃冷藏；每日早晚饭后1小时隔水加热温服。', taboo:'忌辣椒、烈酒、浓茶、咖啡、糯米年糕等产酸食物，睡前3小时严禁进食夜宵。', lifestyle:'晚饭后慢走散步25分钟切勿立刻平躺，睡眠适当垫高枕头防反流；食疗宜百合莲子银耳羹。'}
+        ]
+      },
+      {
+        id:'e4', name:'唐婉如', sex:'女', age:34, city:'广东省广州市', color:'green', expert:'liu', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（微信转方订单）',
+        consult48hNote:'该患者通过刘建国主任微信转方购药，无原问诊室；顺丰15:40签收后AI通过独立《诊后随访室》+微信服务通知自动推送阿胶珠烊化宣教。',
+        dx:'产后气血亏虚证', queue:'edu', eduState:'sent', eduMoment:'收到药',
+        rxTime:'昨日转方购药', timeLabel:'顺丰签收·AI自动发',
+        rxDetail:'饮片自煎：十全大补汤加减（7剂，含阿胶珠另包）',
+        eduData:{
+          usage:'药材已签收：请用砂锅冷水泡30分钟煎煮；独立小包「阿胶珠」切勿同煎，用煎好热药汁趁热烊化兑服。',
+          taboo:'忌生冷寒凉、油腻肥甘及白萝卜、浓茶；遇感冒发热请先暂停滋补方并留言。',
+          lifestyle:'每日居家温和散步或舒缓拉伸15分钟，微汗即止；食疗可搭配红枣枸杞小米粥。'
+        },
+        prefix:'[收到药·AI已自动发]',
+        summary:'微信转方顺丰签收 · AI已在随访室自动下发收药煎服宣教',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'昨天', text:'处方快照（微信转方）：十全大补汤加减（饮片自煎7剂，阿胶另包）'},
+          {divider:'顺丰物流签收触发 · AI自动发送收药宣教'},
+          {by:'ai', eduCard:true, autoSent:true, moment:'收到药', time:'今日 15:40', usage:'药材已签收：请用砂锅冷水泡30分钟煎煮；独立小包「阿胶珠」切勿同煎，用煎好热药汁趁热烊化兑服。', taboo:'忌生冷寒凉、油腻肥甘及白萝卜、浓茶；遇感冒发热请先暂停滋补方并留言。', lifestyle:'每日居家温和散步或舒缓拉伸15分钟，微汗即止；食疗可搭配红枣枸杞小米粥。'}
+        ]
+      },
+      {
+        id:'e5', name:'沈碧君', sex:'女', age:42, city:'广东省广州市', color:'rose', expert:'liu', isFirstOrder:false,
+        rxSource:'online', consult48hState:'进行中（二诊今日购药）',
+        consult48hNote:'患者二诊线上图文挂号并完成购药，医助已确认发送购药宣教。',
+        dx:'瘿瘤（肝郁脾虚证）', queue:'edu', eduState:'sent', eduMoment:'购药后',
+        paidRecent:true, alsoRevisited:true, revisitChannel:'online',
+        rxTime:'今日 11:20 支付', timeLabel:'购药宣教已确认',
+        rxDetail:'逍遥散合消瘰丸加减（代煎7剂，总价228.0元）',
+        eduData:{
+          usage:'代煎袋冷藏保存，早晚饭后半小时隔水烫温服用，连服7天勿间断。',
+          taboo:'忌紫菜海带等高碘海藻（遵医嘱）、忌辛辣烧烤与熬夜生闷气。',
+          lifestyle:'每日揉按太冲穴3分钟疏肝解郁，配合快走30分钟；食疗可饮陈皮玫瑰佛手茶。'
+        },
+        prefix:'[购药后·已确认发送]',
+        summary:'医助已确认下发购药宣教（待顺丰签收后AI自动发送收药提醒）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'11:05', text:'二诊处方快照（线上问诊）：逍遥散合消瘰丸加减（代煎7剂）'},
+          {divider:'医助已确认下发购药宣教'},
+          {by:'doc', eduCard:true, autoSent:false, moment:'购药后', time:'11:35', usage:'代煎袋冷藏保存，早晚饭后半小时隔水烫温服用，连服7天勿间断。', taboo:'忌紫菜海带等高碘海藻（遵医嘱）、忌辛辣烧烤与熬夜生闷气。', lifestyle:'每日揉按太冲穴3分钟疏肝解郁，配合快走30分钟；食疗可饮陈皮玫瑰佛手茶。'}
+        ]
+      },
+
+      // ==================== 3. 用药回访（原48h诊室均已关单或无诊室，由独立《诊后随访室》开启受控回访窗） ====================
+      {
+        id:'p14', name:'张女士', sex:'女', age:46, city:'广东省广州市', color:'rose', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已于昨日关单归档',
+        consult48hNote:'3天前首次互医图文问诊（原48h诊室已正常关单）；今日第3天AI在独立《诊后随访室》主动回访并捕获不适异常。',
+        dx:'不寐伴心悸（阴虚火旺证）', queue:'day3', day3State:'need', day3Type:'risk', autoInviteHalted:true,
+        oldRx:'天王补心丹加减（代煎7剂）',
+        timeLabel:'10:26 异常置顶',
+        prefix:'[用药不适·转专家]',
+        summary:'反馈“心慌胃痛”，AI已发安全兜底并熔断后续AI自动复诊邀约',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'3天前', text:'首单处方快照（线上问诊）：天王补心丹加减（代煎7剂）'},
+          {divider:'服药第3天 · 随访室AI开启回访回复窗（原问诊单已关单）'},
+          {by:'ai', time:'10:00', text:'您好，我是阮岩主任AI随访助手。您首方服药满3天了，请问睡眠有改善吗？肠胃有无不适？'},
+          {by:'patient', time:'10:25', text:'昨晚喝完药心慌比之前明显，胃也有点隐隐作痛，今天早上没敢喝。'},
+          {by:'ai', time:'10:26', text:'已紧急记录并转交阮岩主任团队（同时已为您暂停后续自动复诊催约）。医生回复前请先暂停服药；若出现持续胸痛、呼吸困难等危急症状请立即前往急诊。'}
+        ]
+      },
+      {
+        id:'p13', name:'宋先生', sex:'男', age:49, city:'广东省深圳市', color:'sand', expert:'wang', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（微信转方购药）',
+        consult48hNote:'患者3天前通过王明华主任「微信转方」购药复诊；第3天AI通过随访室+微信服务通知主动回访。',
+        dx:'脾虚痰湿证', queue:'day3', day3State:'need', day3Type:'doubt',
+        oldRx:'参苓白术散合平胃散（代煎7剂）',
+        timeLabel:'10:15 患者追问',
+        prefix:'[想停药·防断药]',
+        summary:'微信转方服药第3天问“大便一天两次要不要停药”，需安抚防断药',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'3天前', text:'二诊处方快照（微信转方）：参苓白术散合平胃散（代煎7剂）'},
+          {divider:'服药第3天 · 随访室AI开启回访回复窗'},
+          {by:'ai', time:'10:00', text:'您好，我是王明华主任AI随访助手。您本次转方中药服满3天了，请问身体感觉如何？服药后有无不适？'},
+          {by:'patient', time:'10:15', text:'喝完这两天大便一天两次偏软，肚子不疼，是不是拉肚子？要不要先把药停了？'},
+          {by:'ai', time:'10:15', text:'收到您的反馈，关于是否调整服药请先勿自行停药，已为您转交主任团队医助马上在随访室回复您。'}
+        ]
+      },
+      {
+        id:'p15', name:'刘子涵', sex:'男', age:5, city:'广东省广州市', color:'green', expert:'liu', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已到期自动关单',
+        consult48hNote:'3天前首单图文问诊已满48h关单；AI在随访室发起回访满24h未读，医助可复制话术去微信补问并用右下角「粘微信回复」回传。',
+        dx:'小儿厌食（脾胃气虚证）', queue:'day3', day3State:'need', day3Type:'timeout',
+        oldRx:'异功散合焦三仙（颗粒7剂）',
+        timeLabel:'AI发出24h未回',
+        prefix:'[超时未回]',
+        summary:'随访室AI已发回访超24h未回，可复制去微信补问并粘回结果',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'3天前', text:'首单处方快照（线上问诊）：异功散合焦三仙（颗粒7剂）'},
+          {divider:'服药第2天 · 随访室AI主动用药回访'},
+          {by:'ai', time:'昨天 15:00', text:'您好，我是刘建国主任AI随访助手。子涵服药满2天了，请问孩子这两天吃饭胃口有好转吗？有无任何不适？'}
+        ]
+      },
+      {
+        id:'p16', name:'吴奕瑶', sex:'女', age:4, city:'广东省深圳市', color:'rose', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已到期自动关单',
+        consult48hNote:'原48h图文问诊单已关单；随访室第3天AI自动完成好转回访闭环。',
+        dx:'小儿鼻鼽咳嗽', queue:'day3', day3State:'auto', highIntent:true,
+        oldRx:'辛夷散合二陈汤（代煎7剂）',
+        timeLabel:'10:12 AI已归档',
+        prefix:'[AI已自动归档·高潜]',
+        summary:'回复“鼻塞好转无不适”，已打高潜标（余药1天AI将自动发复诊邀约）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'3天前', text:'首单处方快照（线上问诊）：辛夷散合二陈汤（代煎7剂）'},
+          {divider:'服药第3天 · 随访室AI自动回访闭环'},
+          {by:'ai', time:'10:00', text:'您好，我是阮岩主任AI随访助手。奕瑶服药满3天了，请问鼻塞流涕有减轻吗？服药顺畅吗？'},
+          {by:'patient', time:'10:11', text:'鼻子通气好多了，药也肯喝，没什么不舒服。'},
+          {by:'ai', time:'10:12', text:'太好了，说明调理方向很对症！请继续按医嘱把剩余4天药按时喝完，余药剩1天时我会准时为您推送阮主任复诊通道~'}
+        ]
+      },
+      {
+        id:'p17', name:'莫子瑞', sex:'男', age:4, city:'广东省东莞市', color:'blue', expert:'wang', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（微信转方购药）',
+        consult48hNote:'微信转方购药第3天，家长点开微信服务通知在随访室反馈好转，AI零人工自动归档。',
+        dx:'小儿脾胃积滞', queue:'day3', day3State:'auto', highIntent:true,
+        oldRx:'健脾消食方（代煎7剂）',
+        timeLabel:'10:08 AI已归档',
+        prefix:'[AI已自动归档·高潜]',
+        summary:'微信转方患者回复“消化改善”，余药2天AI将自动发复诊邀约',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'3天前', text:'二诊处方快照（微信转方）：健脾消食方（代煎7剂）'},
+          {divider:'服药第3天 · 随访室AI自动回访闭环'},
+          {by:'ai', time:'10:00', text:'您好，我是王明华主任AI随访助手。服药第3天了，请问消化和大便情况有改善吗？'},
+          {by:'patient', time:'10:07', text:'胃不胀了，大便也很顺畅，谢谢！'},
+          {by:'ai', time:'10:08', text:'收到，恢复得很顺利！期间继续保持清淡饮食，按时服完本疗程即可。'}
+        ]
+      },
+
+      // ==================== 4. 邀约复诊（合并模块：AI到点主动触达 -> 已邀约[48h内] | 未复诊[48h后，默认展示]） ====================
+      // 子类1：已邀约（AI已主动下发邀约消息+复诊通道卡片，48h观察期）
+      {
+        id:'p6', name:'林淑芬', sex:'女', age:51, city:'广东省深圳市', color:'rose', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已关单（4天前）',
+        consult48hNote:'首单问诊已于4天前满48h关单；今日余药1天，AI在《诊后随访室》自动下发千人千面邀约+挂号通道卡片。',
+        dx:'绝经前后诸证（阴虚火旺证）', queue:'invite', inviteState:'invited', highIntent:true,
+        oldRx:'知柏地黄丸合二仙汤（代煎7剂）',
+        revisitDate:'2026年12月26日', timeLabel:'AI邀约7h·观察中',
+        prefix:'[AI已主动邀约·高潜]',
+        summary:'余药1天AI已结合回访好转记录自动发邀约+复诊通道卡（48h观察中）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'6天前', text:'首单处方快照（线上问诊）：知柏地黄丸合二仙汤（代煎7剂）'},
+          {divider:'服药第3天 · 随访室AI用药回访'},
+          {by:'patient', time:'3天前', text:'出汗少了一半，晚上踏实多了，也没有不舒服！'},
+          {divider:'余药1天（今日10:00）· AI主动发送复诊邀约 + 复诊通道卡'},
+          {by:'ai', time:'今日 10:00', text:'林淑芬您好，前几天回访得知您烘热盗汗已减轻一半，目前首方中药仅剩最后1天。阴虚火旺需顺势调方巩固防反复，阮岩主任近期排班：周四上午、周六下午，您可点击下方复诊通道直接挂号，或微信联系医助办理转方续药：'},
+          {by:'ai', regCard:true, time:'今日 10:00'}
+        ]
+      },
+      {
+        id:'p7', name:'萧启泓', sex:'男', age:11, city:'广东省广州市', color:'blue', expert:'ruan', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（上轮为微信转方）',
+        consult48hNote:'上轮通过微信转方购药；今日余药1天，AI在随访室+微信服务通知自动下发复诊邀约与挂号通道卡片。',
+        dx:'乳蛾（肺胃热盛证）', queue:'invite', inviteState:'invited', highIntent:true,
+        oldRx:'玄麦甘桔汤合银翘散加减（颗粒7剂）',
+        revisitDate:'2026年12月26日', timeLabel:'AI邀约7h·观察中',
+        prefix:'[AI已主动邀约·高潜]',
+        summary:'上轮微信转方余药1天 · AI已自动推送复诊邀约+通道卡片',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'6天前', text:'二诊处方快照（微信转方）：玄麦甘桔汤合银翘散加减（颗粒7剂）'},
+          {divider:'余药1天（今日10:00）· AI主动发送复诊邀约 + 复诊通道卡'},
+          {by:'ai', time:'今日 10:00', text:'萧启泓家长您好，前次反馈孩子咽痛已消、打呼减轻，明日颗粒剂即将服完。为彻底消散残余腺样体/扁桃体肿大，请点击下方通道预约阮岩主任复诊，也可微信联系医助请主任转方：'},
+          {by:'ai', regCard:true, time:'今日 10:00'}
+        ]
+      },
+      {
+        id:'p8', name:'黄伟强', sex:'男', age:43, city:'广东省深圳市', color:'sand', expert:'wang', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已关单（3天前）',
+        consult48hNote:'首单问诊已关单；按王明华主任配置（余药2天10:00），AI已在随访室自动下发复诊邀约。',
+        dx:'胁痛（肝郁脾虚证）', queue:'invite', inviteState:'invited', highIntent:true,
+        oldRx:'柴胡疏肝散合四君子汤（代煎7剂）',
+        revisitDate:'2026年12月27日', timeLabel:'AI邀约7h·观察中',
+        prefix:'[AI已主动邀约]',
+        summary:'按王主任配置余药2天AI已自动发邀约+挂号卡，剩余41h观察期',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'5天前', text:'首单处方快照（线上问诊）：柴胡疏肝散合四君子汤（代煎7剂）'},
+          {divider:'余药2天（今日10:00）· AI主动发送复诊邀约 + 复诊通道卡'},
+          {by:'ai', time:'今日 10:00', text:'黄伟强您好，您首方中药还剩2天服完，此前回访您两肋胀痛明显减轻。王明华主任近期出诊：周三下午、周五上午，点击下方卡片即可线上或门诊预约复诊巩固：'},
+          {by:'ai', regCard:true, time:'今日 10:00'}
+        ]
+      },
+      {
+        id:'p6b', name:'黎志强', sex:'男', age:47, city:'广东省广州市', color:'blue', expert:'ruan', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已关单（4天前）',
+        consult48hNote:'昨日10:00 AI已在随访室主动下发复诊邀约，目前距满48h还剩17小时。',
+        dx:'胃脘痛（脾胃虚寒证）', queue:'invite', inviteState:'invited', highIntent:false,
+        oldRx:'黄芪建中汤加减（代煎7剂）',
+        revisitDate:'2026年12月25日', timeLabel:'AI邀约31h·观察中',
+        prefix:'[AI已主动邀约]',
+        summary:'昨日10:00 AI已自动发邀约+挂号通道卡，未满48h（剩17h观察期）',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'6天前', text:'首单处方快照（线上问诊）：黄芪建中汤加减（代煎7剂）'},
+          {divider:'余药1天（昨日10:00）· AI主动发送复诊邀约 + 复诊通道卡'},
+          {by:'ai', time:'昨天 10:00', text:'黎志强您好，提醒您首方中药今日服完，脾胃虚寒温养需连续调理防反复。可点击下方复诊挂号通道预约阮岩主任，或微信联系医助：'},
+          {by:'ai', regCard:true, time:'昨天 10:00'}
+        ]
+      },
+
+      // 子类2：未复诊（48h后）—— AI主动触达满48h既未挂号也未微信转方购药，默认停在此页供医务破冰！
+      {
+        id:'p10a', name:'彭建峰', sex:'男', age:38, city:'广东省深圳市', color:'blue', expert:'wang', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已关单（6天前）',
+        consult48hNote:'前天10:00 AI在随访室主动下发复诊邀约，现满55h仍未挂号且未微信转方购药，已自动转入未复诊(48h后)待人工微信破冰。',
+        dx:'项痹（气血痹阻证）', queue:'invite', inviteState:'overdue', reason:'未回复',
+        oldRx:'葛根汤合身痛逐瘀汤（代煎7剂）',
+        timeLabel:'AI邀约55h未复诊',
+        prefix:'[超48h未复诊]',
+        summary:'AI主动邀约满48h未挂号/未转方 · 已匹配微信关怀破冰话术',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'8天前', text:'首单处方快照（线上问诊）：葛根汤合身痛逐瘀汤（代煎7剂）'},
+          {divider:'前天10:00 AI主动邀约 · 现超48h未复诊转人工跟进'},
+          {by:'ai', time:'前天 10:00', text:'彭建峰您好，提醒您首方中药即将服完，王明华主任近期出诊：周三下午、周五上午，点击下方通道即可预约复诊巩固：'},
+          {by:'ai', regCard:true, time:'前天 10:00'}
+        ]
+      },
+      {
+        id:'p10', name:'何秀兰', sex:'女', age:62, city:'广东省深圳市', color:'rose', expert:'wang', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已关单（7天前）',
+        consult48hNote:'AI主动邀约超48h后患者反馈嫌代煎费贵，待医务推饮片自煎方案破冰。',
+        dx:'湿疮（湿热蕴肤证）', queue:'invite', inviteState:'overdue', reason:'费用顾虑',
+        oldRx:'消风散合萆薢渗湿汤（代煎7剂）',
+        timeLabel:'AI邀约3天未复诊',
+        prefix:'[费用顾虑]',
+        summary:'嫌代煎与运费贵 · 已匹配「改开饮片自煎省全部代煎费」话术',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'9天前', text:'首单处方快照（线上问诊）：消风散合萆薢渗湿汤（代煎7剂）'},
+          {divider:'AI主动邀约满48h · 患者顾虑反馈'},
+          {by:'ai', time:'3天前 10:00', text:'何秀兰您好，您首方中药即将服完，点击下方复诊通道可预约王明华主任巩固调理：'},
+          {by:'ai', regCard:true, time:'3天前 10:00'},
+          {by:'patient', time:'2天前', text:'药有效是有效，晚上没那么痒了，就是代煎费加快递费有点贵，我自己在家熬行不行？'}
+        ]
+      },
+      {
+        id:'p11', name:'马国栋', sex:'男', age:58, city:'广东省广州市', color:'sand', expert:'ruan', isFirstOrder:false,
+        rxSource:'wx_transfer', consult48hState:'无48h图文问诊单（上轮微信转方）',
+        consult48hNote:'上轮为微信转方老患者，AI主动邀约满56h未复诊，反馈上班忙没空跑门店。',
+        dx:'夜尿频多（脾肾阳虚证）', queue:'invite', inviteState:'overdue', reason:'时间冲突',
+        oldRx:'缩泉丸合右归丸加减（代煎7剂）',
+        timeLabel:'AI邀约56h未复诊',
+        prefix:'[时间冲突]',
+        summary:'上班忙没空跑门店 · 已匹配「线上挂号或微信直接转方寄药」话术',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'8天前', text:'二诊处方快照（微信转方）：缩泉丸合右归丸加减（代煎7剂）'},
+          {divider:'AI主动邀约满48h · 患者时间顾虑'},
+          {by:'ai', time:'前天 10:00', text:'马国栋您好，提醒您本次中药即将服完，可点击下方通道预约阮岩主任复诊：'},
+          {by:'ai', regCard:true, time:'前天 10:00'},
+          {by:'patient', time:'前天 18:20', text:'夜尿从四次减到两次了，但这周太忙没空去医院排队，等下周看吧。'}
+        ]
+      },
+      {
+        id:'p12', name:'罗敏', sex:'女', age:44, city:'广东省广州市', color:'blue', expert:'liu', isFirstOrder:true,
+        rxSource:'online', consult48hState:'原48h图文问诊室已关单（6天前）',
+        consult48hNote:'患者对首方疗效不满意，系统已自动锁止批量群发，防止二次催促引发投诉。',
+        dx:'鼻鼽（肺气虚寒证）', queue:'invite', inviteState:'overdue', reason:'疗效不满', blocked:true,
+        oldRx:'玉屏风散合苍耳子散（代煎7剂）',
+        timeLabel:'AI邀约50h未复诊',
+        prefix:'[疗效不满·禁群发]',
+        summary:'反馈服药5天仍打喷嚏，系统已自动锁止群发防投诉，仅限1对1安抚',
+        messages:[
+          {by:'doc', sender:'系统同步处方快照', rxCard:true, time:'8天前', text:'首单处方快照（线上问诊）：玉屏风散合苍耳子散（代煎7剂）'},
+          {divider:'AI主动邀约后负面情绪锁止'},
+          {by:'ai', time:'前天 15:00', text:'罗敏您好，您首方中药即将服完，点击下方通道可预约刘建国主任评估调方：'},
+          {by:'patient', time:'前天 16:10', text:'吃了五天早上起床还是打喷嚏，感觉没啥大用，先不约了。'}
+        ]
+      },
+
+      // ==================== 5. 已复诊（四个胶囊：全部 | 线上挂号 | 微信转方 | 线下门诊，只读静态行，均无首单标） ====================
+      {
+        id:'p9', name:'郭嘉怡', sex:'女', age:31, city:'广东省深圳市', color:'green', expert:'wang', isFirstOrder:false,
+        rxSource:'wx_transfer', dx:'痛经（寒凝血瘀证）', queue:'revisited', alsoRevisited:true, revisitChannel:'wx_transfer',
+        messages:[]
+      },
+      {
+        id:'r1', name:'陆文博', sex:'男', age:61, city:'广东省深圳市', color:'sand', expert:'wang', isFirstOrder:false,
+        rxSource:'online', dx:'眩晕（肝阳上亢证）', queue:'revisited', alsoRevisited:true, revisitChannel:'clinic',
+        messages:[]
+      },
+      {
+        id:'r2', name:'方敏仪', sex:'女', age:35, city:'广东省广州市', color:'green', expert:'ruan', isFirstOrder:false,
+        rxSource:'online', dx:'慢性咽炎（肺肾阴虚证）', queue:'revisited', alsoRevisited:true, revisitChannel:'clinic',
+        messages:[]
+      }
+    ]
+  };
+}
+
+let db = initialData();
+
+let ui = {
+  mainTab: 'workbench',
+  subPage: null,
+  prevPage: 'workbench',
+  roomMode: 'followup',     // 'followup'（独立诊后随访室） | 'consult48h'（我的咨询原48h付费图文问诊室）
+  queue: 'deal',            // 'deal' | 'edu' | 'day3' | 'invite' | 'revisited'
+  dealFilter: 'unpaid',     // 'unpaid' | 'unprescribed'
+  eduFilter: 'pending',     // 'pending' | 'sent'
+  day3Filter: 'need',       // 'need' | 'auto'
+  inviteFilter: 'overdue',  // 'invited'(已邀约48h内) | 'overdue'(未复诊48h后 · 默认停在此处！)
+  revisitFilter: 'all',     // 'all' | 'online' | 'wx_transfer' | 'clinic'
+  searchOpen: false,
+  search: '',
+  patientId: 'p1',
+  selected: [],
+  sheetIds: [],
+  sheets: [],
+  chatInput: '',
+  draftTexts: {},
+  relayList: [],
+  relayIdx: 0,
+  batchExp: 'ruan',
+  settingExpTab: 'ruan',
+  zoomImgUrl: ''
+};
+let toastTimer = null;
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.innerHTML = '<span>' + esc(msg) + '</span>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.innerHTML = ''; }, 3200);
+}
+
+function copyText(text, msg){
+  let ok = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch (e) {}
+  if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+    try { navigator.clipboard.writeText(text); } catch (e) {}
+  }
+  toast(msg || '文字已复制，可直接切到微信粘贴');
+}
+
+function activeExpertIds(){
+  return ['ruan','wang','liu'].filter(id => db.experts[id].aiOn);
+}
+
+function aiPoolPatients(){
+  const enabledIds = activeExpertIds();
+  return db.patients.filter(p => {
+    if (!enabledIds.includes(p.expert)) return false;
+    if (db.expertFilter !== 'all' && p.expert !== db.expertFilter) return false;
+    if (ui.search.trim()) {
+      const q = ui.search.trim();
+      const matchFirst = (q === '首单' || q === '【首单】' || '首单'.includes(q)) && p.isFirstOrder;
+      const matchWx = ('微信转方'.includes(q)) && (p.rxSource === 'wx_transfer' || p.revisitChannel === 'wx_transfer');
+      return matchFirst || matchWx || p.name.includes(q) || (p.dx||'').includes(q) || db.experts[p.expert].name.includes(q);
+    }
+    return true;
+  });
+}
+
+function isRevisitedViewItem(p){
+  return p.queue === 'revisited' || p.alsoRevisited === true;
+}
+
+function getQueueItems(q){
+  const all = aiPoolPatients();
+  if (q === 'deal') {
+    if (ui.dealFilter === 'unprescribed') return all.filter(p => p.queue === 'deal' && p.dealState === 'unprescribed');
+    return all.filter(p => p.queue === 'deal' && p.dealState === 'unpaid');
+  }
+  if (q === 'edu') {
+    return all.filter(p => p.queue === 'edu' && p.eduState === ui.eduFilter);
+  }
+  if (q === 'day3') {
+    const list = all.filter(p => p.queue === 'day3' && p.day3State === ui.day3Filter);
+    if (ui.day3Filter === 'need') {
+      return list.sort((a,b) => ((b.pinnedTop?2:0)+(b.day3Type==='risk'?1:0)) - ((a.pinnedTop?2:0)+(a.day3Type==='risk'?1:0)));
+    }
+    return list;
+  }
+  if (q === 'invite') {
+    if (ui.inviteFilter === 'invited') {
+      return all.filter(p => p.queue === 'invite' && p.inviteState === 'invited').sort((a,b) => {
+        if ((b.highIntent?1:0) !== (a.highIntent?1:0)) return (b.highIntent?1:0) - (a.highIntent?1:0);
+        return (b.isFirstOrder?1:0) - (a.isFirstOrder?1:0);
+      });
+    }
+    return all.filter(p => p.queue === 'invite' && p.inviteState === 'overdue');
+  }
+  if (q === 'revisited') {
+    let list = all.filter(isRevisitedViewItem);
+    if (ui.revisitFilter === 'online') list = list.filter(p => p.revisitChannel === 'online');
+    if (ui.revisitFilter === 'wx_transfer') list = list.filter(p => p.revisitChannel === 'wx_transfer');
+    if (ui.revisitFilter === 'clinic') list = list.filter(p => p.revisitChannel === 'clinic');
+    return list;
+  }
+  return [];
+}
+
+function canCheck(p){
+  if (ui.queue === 'deal') return ui.dealFilter === 'unpaid' || ui.dealFilter === 'unprescribed';
+  if (ui.queue === 'edu') return ui.eduFilter === 'pending';
+  if (ui.queue === 'invite') {
+    if (ui.inviteFilter !== 'overdue') return false;
+    return !(db.globalAntiComplaint && (p.blocked || p.reason === '疗效不满'));
+  }
+  return false;
+}
+
+function setDefaultSelection(){
+  ui.selected = getQueueItems(ui.queue).filter(canCheck).map(p => p.id);
+}
+
+function curP(){
+  return db.patients.find(p => p.id === ui.patientId) || db.patients[0];
+}
+
+function calcKpi(){
+  const enabled = activeExpertIds();
+  const ids = db.expertFilter === 'all' ? enabled : (enabled.includes(db.expertFilter) ? [db.expertFilter] : []);
+  let cohort = 0, paid = 0;
+  ids.forEach(id => {
+    cohort += db.experts[id].baseCohort;
+    paid += db.experts[id].basePaid + (db.paidAdded[id] || 0);
+  });
+  const rate = cohort ? (paid / cohort * 100).toFixed(1) : '0.0';
+  return {rate, paid, cohort};
+}
+
+function genEduScript(p){
+  const ex = db.experts[p.expert];
+  const ed = p.eduData || {
+    usage:'请遵医嘱每日早晚饭后30分钟温服，切勿自行增减药量或中途断药。',
+    taboo:'服药期间忌生冷寒凉、辛辣油腻、浓茶及海鲜发物。',
+    lifestyle:'保持规律作息23点前入睡，每日适度散步或练习八段锦20分钟，饮食清淡温软。'
+  };
+  const srcHint = p.rxSource === 'wx_transfer' ? '您的微信转方处方已支付成功' : '您的处方已支付成功';
+  return '【'+ex.short+'团队 · 个性化患者宣教】\n'+p.name+'您好，'+srcHint+'（本次确认后，待顺丰签收收到药时AI随访助手还将自动为您推送收药服法提醒）：\n1. 用药指导：' + ed.usage + '\n2. 忌口禁忌：' + ed.taboo + '\n3. 运动与食疗：' + ed.lifestyle;
+}
+
+function genInviteScript(p){
+  const ex = db.experts[p.expert];
+  if (p.reason === '费用顾虑') {
+    return p.name + '您好，我是固生堂' + ex.short + '医助杨婉莹。之前您提到代煎与运费顾虑，本次复诊可请' + ex.short + '为您改开「饮片自煎」，能直接省去全部代煎费。您可在固生堂小程序搜「' + ex.name + '」挂号（' + ex.slots + '），或直接微信回我近况由主任微信转方给您~';
+  }
+  if (p.reason === '时间冲突') {
+    return p.name + '您好，我是固生堂' + ex.short + '医助杨婉莹。看您近期忙没空跑门店排队，复诊直接在「固生堂互医小程序」挂线上图文号（' + ex.slots + '），或直接微信把近况发我、请' + ex.short + '为您【微信转方】购药，顺丰直接送药到家~';
+  }
+  if (p.reason === '见效较慢') {
+    return p.name + '您好，我是固生堂' + ex.short + '医助杨婉莹。慢病调理首方重在稳底子，有了初步改善千万别断药，' + ex.short + '可根据上轮反应针对性加减药力（出诊：' + ex.slots + '），可线上挂号或微信回我请主任转方续药。';
+  }
+  return p.name + '您好，我是固生堂' + ex.short + '医助杨婉莹。前两天AI随访助手给您发了复诊提醒，算算时间您的中药应该服完了，目前恢复得怎么样？为免断药影响连贯疗效，您可在小程序挂' + ex.short + '复诊号（' + ex.slots + '），或直接微信回我近况请主任微信转方~';
+}
+
+function genPayScript(p){
+  const ex = db.experts[p.expert];
+  if (p.rxSource === 'wx_transfer') {
+    return p.name + '您好，' + ex.short + '已通过【微信转方】为您开好本次中医调理处方（' + p.rxDetail + '）。请点开微信聊天中的固生堂转方购药卡片（或打开固生堂小程序-待付款）完成支付，药房今日即可顺丰寄出~';
+  }
+  if (p.isFirstOrder) {
+    return p.name + '家长/您好，欢迎首次在固生堂互医就诊，' + ex.short + '已为您开好本次中医调理处方（' + p.rxDetail + '）。请打开「固生堂互医App/小程序 - 待付款」完成支付，药房今日即可安排顺丰寄出~';
+  }
+  return p.name + '家长/您好，' + ex.short + '已为您开好本次复诊调理处方（' + p.rxDetail + '）。请打开「固生堂互医App/小程序 - 待付款」完成支付，药房今日即可安排配药寄出~';
+}
+
+/* 催开方文案严格仅含4要素：患者姓名/性别/年龄、上次诊断证型、上次处方药材+克数图引用、本次情况 */
+function genSingleUrgeItemText(p, indexPrefix){
+  const syn = p.lastSyndrome || p.dx || '中医调理证型';
+  const sit = p.hasChatContext ? p.thisSituation : '待补充';
+  return (indexPrefix ? indexPrefix + ' ' : '') +
+    p.name + '｜' + p.sex + '｜' + p.age + '岁\n' +
+    '· 上次诊断证型：' + syn + '\n' +
+    '· 上次处方：[附上次处方药材+克数图片]\n' +
+    '· 本次情况：' + sit;
+}
+
+function genUrgeDocScript(expId, list){
+  const ex = db.experts[expId];
+  return '【线上挂号待开方提醒 · 共' + list.length + '位】\n' + ex.short + '您好，以下患者已购买图文/视频挂号等待开方：\n\n' +
+    list.map((p, i) => genSingleUrgeItemText(p, (i+1)+'.')).join('\n\n');
+}
+
+function renderLastRxHerbImage(p){
+  const ex = db.experts[p.expert];
+  const herbs = p.lastHerbs || [['党参','15g'],['白术','12g'],['茯苓','15g'],['陈皮','6g'],['炙甘草','6g']];
+  return '<div class="rx-img-box" role="img" aria-label="'+esc(p.name)+'上次处方药材克数图片">' +
+    '<div class="rx-img-head">' +
+      '<b>上次处方药材+克数图 · '+esc(p.name)+'</b>' +
+      '<span>'+esc(p.lastRxDate||'上次就诊')+'｜'+esc(ex.short)+'</span>' +
+    '</div>' +
+    '<div class="herb-grid">' +
+      herbs.map(([h, g]) => '<div class="herb-item"><span>'+esc(h)+'</span><em>'+esc(g)+'</em></div>').join('') +
+    '</div>' +
+    '<div class="rx-img-foot">' +
+      '<span>证型：'+esc(p.lastSyndrome||p.dx)+'</span>' +
+      '<span>'+esc(p.lastRxDose||'共7剂 · 水煎服')+'</span>' +
+    '</div>' +
+  '</div>';
+}
+
+function renderRegChannelCard(ex, pId){
+  return '<div class="reg-card">' +
+    '<div class="row spread"><span class="reg-tag">'+icon('cal')+' 固生堂复诊挂号通道</span><small class="muted">图文/视频 / 门诊预约</small></div>' +
+    '<div class="reg-doc">' +
+      avatarSvg({color:'sand'}) +
+      '<div class="grow">' +
+        '<div style="font-size:14px;font-weight:700;color:#222">'+esc(ex.name)+' <small style="font-weight:500;color:#666">'+esc(ex.title)+'</small></div>' +
+        '<div style="font-size:11.5px;color:#777;margin-top:2px">'+esc(ex.hospital)+'</div>' +
+        '<div style="font-size:11.5px;color:var(--red-dark);margin-top:2px">近期排班：'+esc(ex.slots)+'</div>' +
+      '</div>' +
+    '</div>' +
+    '<button class="reg-btn" data-act="open-sim-revisit" data-id="'+esc(pId||'')+'">立即挂号预约复诊（演示双复诊路径） ›</button>' +
+  '</div>';
+}
+
+function avatarSvg(p){
+  const map = {rose:['#f6e5e1','#cf9f95'], blue:['#e3ecf9','#8ea5c8'], sand:['#f0eadf','#baa98e'], green:['#e2ece5','#8eab9a']};
+  const [bg, fg] = map[p.color || 'blue'];
+  return '<div class="avatar"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="'+bg+'"/><path d="M6 60q3-20 24-20t24 20" fill="'+fg+'"/><ellipse cx="30" cy="25" rx="11.5" ry="14" fill="#f4d5be"/><path d="M19 24q-4-15 11-16 15 0 13 17l-5-7q-10 4-19-1z" fill="#59555a"/></svg></div>';
+}
+
+function renderBottomNav(){
+  return '<nav class="nav" aria-label="App底部导航">' + [
+    ['home','工作台','workbench'],
+    ['clinic','门诊','stub'],
+    ['chat','咨询','inbox'],
+    ['book','书·方','stub'],
+    ['user','我的','mine']
+  ].map(([ic, name, val]) => (
+    '<button data-act="nav" data-val="'+val+'" class="'+(ui.mainTab===val?'active':'')+'">' +
+      icon(ic) + '<span>'+name+'</span>' +
+    '</button>'
+  )).join('') + '</nav>';
+}
+
+/* 01 工作台首页（正序5模块：上3下2对称大卡片） */
+function renderWorkbench(){
+  const curDoc = db.experts[db.currentDocId];
+  const enabledIds = activeExpertIds();
+  const allPool = db.patients.filter(p => enabledIds.includes(p.expert));
+  const cDeal = allPool.filter(p => p.queue === 'deal' && (p.dealState === 'unpaid' || p.dealState === 'unprescribed')).length;
+  const cEdu = allPool.filter(p => p.queue === 'edu' && p.eduState === 'pending').length;
+  const cDay3 = allPool.filter(p => p.queue === 'day3' && p.day3State === 'need').length;
+  const cInviteOverdue = allPool.filter(p => p.queue === 'invite' && p.inviteState === 'overdue').length;
+  const cInviteWait = allPool.filter(p => p.queue === 'invite' && p.inviteState === 'invited').length;
+  const cRevisited = allPool.filter(isRevisitedViewItem).length;
+
+  return '<div class="main wb-wrap">' +
+      '<div class="wb-top">' +
+        '<div class="doc-photo">'+avatarSvg({color:'sand'}).replace('<div class="avatar">','').replace('</div>','')+'</div>' +
+        '<div class="grow">' +
+          '<h2>'+esc(curDoc.name)+'医生的工作台</h2>' +
+          '<span class="adv-badge">高级账号：杨婉莹</span>' +
+        '</div>' +
+        '<button class="wb-switch" data-act="open-switch-doc">切换</button>' +
+      '</div>' +
+      '<div class="wb-banner">' +
+        '<div><b>邀请同行</b><small>奖励加码·双方有奖</small></div>' +
+        '<span class="wb-banner-btn">立即邀请 ›</span>' +
+      '</div>' +
+      '<div class="wb-card">' +
+        '<div class="wb-stats">' +
+          '<div><span class="new-float">新增2名</span><b>'+esc(curDoc.patientsTotal)+'</b><span>患者</span></div>' +
+          '<div><b>'+esc(curDoc.rxTotal)+'</b><span>处方</span></div>' +
+          '<div><b>46</b><span>锦旗</span></div>' +
+          '<div><b>39</b><span>感谢&amp;评价</span></div>' +
+        '</div>' +
+        '<div class="wb-grid8">' +
+          [['qr','添加患者'],['gear','服务设置'],['doc','问诊单'],['book','方案草稿'],['edit','在线开方'],['cam','拍照开方'],['cal','门诊信息'],['doc','患教公告']].map(([ic,lb]) => (
+            '<button data-act="info-toast"><span class="g-ico">'+icon(ic)+'</span><span>'+lb+'</span></button>'
+          )).join('') +
+        '</div>' +
+        '<div class="dots-bar"><i class="on"></i><i></i></div>' +
+      '</div>' +
+
+      (db.aiMasterOn ? (
+        '<section class="ai-entry-card" aria-label="AI患者管理跨专家入口">' +
+          '<div class="ai-entry-head">' +
+            '<div class="ai-entry-title">'+icon('spark')+'<span>AI患者管理</span><span class="scope-pill">负责专家 '+enabledIds.length+' 位</span></div>' +
+            '<button class="textbtn" data-act="enter-ai" data-val="deal">进入工作台 ›</button>' +
+          '</div>' +
+          '<div class="ai-entry-grid5">' +
+            '<button class="ai-cell" data-act="enter-ai" data-val="deal"><b>'+cDeal+'</b><span>待成单</span></button>' +
+            '<button class="ai-cell" data-act="enter-ai" data-val="edu"><b>'+cEdu+'</b><span>患者宣教</span></button>' +
+            '<button class="ai-cell" data-act="enter-ai" data-val="day3"><b>'+cDay3+'</b><span>用药回访</span></button>' +
+            '<button class="ai-cell wide" data-act="enter-ai" data-val="invite"><b>'+cInviteOverdue+'</b><div class="w-info"><span>邀约复诊</span><small>超48h破冰 · AI已邀'+cInviteWait+'</small></div></button>' +
+            '<button class="ai-cell wide done" data-act="enter-ai" data-val="revisited"><b>'+cRevisited+'</b><div class="w-info"><span>已复诊</span><small>挂号 + 微信转方</small></div></button>' +
+          '</div>' +
+        '</section>'
+      ) : '') +
+
+      '<div class="wb-notice"><b>通知</b><span class="muted" style="color:#444">新版医生邀请活动上线啦</span></div>' +
+      '<button class="wb-ass-card" data-act="nav" data-val="inbox">' +
+        '<div class="avwrap" style="height:44px">' + avatarSvg({color:'rose'}) + '<span class="badge-num">20</span></div>' +
+        '<div class="grow">' +
+          '<div class="row spread"><b style="font-size:15px">小固助理</b><span class="ctime">今天14:32</span></div>' +
+          '<p class="imsub">患者已经购买了'+esc(curDoc.name)+'医生的调理方案</p>' +
+        '</div>' +
+      '</button>' +
+      '<div class="wb-card">' +
+        '<b style="font-size:15px">我的方案</b>' +
+        '<div class="books4">' +
+          [['#6a357a','常用方案','常用方'],['#2f416d','已开方案','已开方案'],['#825932','经典方','经典方'],['#556832','经验方','经验方']].map(([c,t,sub]) => (
+            '<div><div class="book-cover" style="background:'+c+'"><span>'+t+'</span></div><small style="display:block;margin-top:6px;color:#333">'+sub+'</small></div>'
+          )).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    renderBottomNav();
+}
+
+/* 02 独立全屏《AI患者管理》：正序5阶段（上3下2对称胶囊）+ 微信转方双路径 + 已复诊四胶囊 */
+function renderAiHub(){
+  const enabledIds = activeExpertIds();
+  if (db.expertFilter !== 'all' && !enabledIds.includes(db.expertFilter)) db.expertFilter = 'all';
+  const all = aiPoolPatients();
+
+  const cUnpaid = all.filter(p => p.queue === 'deal' && p.dealState === 'unpaid').length;
+  const cUnprescribed = all.filter(p => p.queue === 'deal' && p.dealState === 'unprescribed').length;
+  const cDealTodo = cUnpaid + cUnprescribed;
+
+  const cEduPending = all.filter(p => p.queue === 'edu' && p.eduState === 'pending').length;
+  const cEduSent = all.filter(p => p.queue === 'edu' && p.eduState === 'sent').length;
+
+  const cDay3Need = all.filter(p => p.queue === 'day3' && p.day3State === 'need').length;
+  const cDay3Auto = all.filter(p => p.queue === 'day3' && p.day3State === 'auto').length;
+
+  const cInviteWait = all.filter(p => p.queue === 'invite' && p.inviteState === 'invited').length;
+  const cInviteOverdue = all.filter(p => p.queue === 'invite' && p.inviteState === 'overdue').length;
+
+  const cRevAll = all.filter(isRevisitedViewItem).length;
+  const cRevOnline = all.filter(p => isRevisitedViewItem(p) && p.revisitChannel === 'online').length;
+  const cRevWx = all.filter(p => isRevisitedViewItem(p) && p.revisitChannel === 'wx_transfer').length;
+  const cRevClinic = all.filter(p => isRevisitedViewItem(p) && p.revisitChannel === 'clinic').length;
+
+  const expLabel = db.expertFilter === 'all' ? ('全部负责专家('+enabledIds.length+')') : db.experts[db.expertFilter].short;
+  const kpi = calcKpi();
+  const list = getQueueItems(ui.queue);
+  const checkableIds = list.filter(canCheck).map(p => p.id);
+  const checkedInList = checkableIds.filter(id => ui.selected.includes(id));
+  const allSelected = checkableIds.length > 0 && checkedInList.length === checkableIds.length;
+
+  let contextHtml = '';
+  if (ui.queue === 'deal') {
+    contextHtml = '<div class="contextbar">' +
+      '<div class="seg-mini">' +
+        '<button class="'+(ui.dealFilter==='unpaid'?'active':'')+'" data-act="deal-filter" data-val="unpaid">待购药 '+cUnpaid+'</button>' +
+        '<button class="'+(ui.dealFilter==='unprescribed'?'active':'')+'" data-act="deal-filter" data-val="unprescribed">待开方 '+cUnprescribed+'</button>' +
+      '</div>' +
+      (checkableIds.length ? '<button class="textbtn" data-act="toggle-all">'+(allSelected?'取消全选':'全选')+'</button>' : '') +
+    '</div>';
+  } else if (ui.queue === 'edu') {
+    contextHtml = '<div class="contextbar">' +
+      '<div class="seg-mini">' +
+        '<button class="'+(ui.eduFilter==='pending'?'active':'')+'" data-act="edu-filter" data-val="pending">待发宣教 '+cEduPending+'</button>' +
+        '<button class="'+(ui.eduFilter==='sent'?'active':'')+'" data-act="edu-filter" data-val="sent">已宣教 '+cEduSent+'</button>' +
+      '</div>' +
+      (checkableIds.length
+        ? '<button class="textbtn" data-act="toggle-all">'+(allSelected?'取消全选':'全选')+'</button>'
+        : '<span style="font-size:11.5px">含挂号购药 &amp; 微信转方购药</span>') +
+    '</div>';
+  } else if (ui.queue === 'day3') {
+    contextHtml = '<div class="contextbar">' +
+      '<div class="seg-mini">' +
+        '<button class="'+(ui.day3Filter==='need'?'active':'')+'" data-act="day3-filter" data-val="need">需人工跟进 '+cDay3Need+'</button>' +
+        '<button class="'+(ui.day3Filter==='auto'?'active':'')+'" data-act="day3-filter" data-val="auto">AI已自动归档 '+(cDay3Auto+13)+'</button>' +
+      '</div>' +
+      '<span style="font-size:11.5px">独立随访室主动回访</span>' +
+    '</div>';
+  } else if (ui.queue === 'invite') {
+    /* 合并后双子类：已邀约 | 未复诊(48h后)，默认停在需要破冰的未复诊(48h后) */
+    contextHtml = '<div class="contextbar">' +
+      '<div class="seg-mini">' +
+        '<button class="'+(ui.inviteFilter==='invited'?'active':'')+'" data-act="invite-filter" data-val="invited">已邀约 '+cInviteWait+'</button>' +
+        '<button class="'+(ui.inviteFilter==='overdue'?'active':'')+'" data-act="invite-filter" data-val="overdue">未复诊(48h后) '+cInviteOverdue+'</button>' +
+      '</div>' +
+      (ui.inviteFilter === 'overdue' && checkableIds.length
+        ? '<button class="textbtn" data-act="toggle-all">'+(allSelected?'取消全选':'全选可发')+'</button>'
+        : '<span style="font-size:11.5px">AI到点主动触达</span>') +
+    '</div>';
+  } else if (ui.queue === 'revisited') {
+    /* 已复诊四个胶囊：全部 | 线上挂号 | 微信转方 | 线下门诊 */
+    contextHtml = '<div class="contextbar">' +
+      '<div class="seg-mini four">' +
+        '<button class="'+(ui.revisitFilter==='all'?'active':'')+'" data-act="revisit-filter" data-val="all">全部 '+cRevAll+'</button>' +
+        '<button class="'+(ui.revisitFilter==='online'?'active':'')+'" data-act="revisit-filter" data-val="online">线上挂号 '+cRevOnline+'</button>' +
+        '<button class="'+(ui.revisitFilter==='wx_transfer'?'active':'')+'" data-act="revisit-filter" data-val="wx_transfer">微信转方 '+cRevWx+'</button>' +
+        '<button class="'+(ui.revisitFilter==='clinic'?'active':'')+'" data-act="revisit-filter" data-val="clinic">线下门诊 '+cRevClinic+'</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  let bannerHint = '';
+  if (ui.queue === 'deal' && ui.dealFilter === 'unpaid') {
+    bannerHint = '<div style="padding:7px 14px;background:#faf7f2;color:#786f63;font-size:11.3px;border-bottom:1px solid #f0ece4">汇合「线上问诊开方」与医生「微信转方」未付处方（微信转方开出即从邀约池移入此处，付款后计入已复诊）</div>';
+  } else if (ui.queue === 'day3' && ui.day3Filter === 'auto') {
+    bannerHint = '<div style="padding:8px 14px;background:#eef6f1;color:#467a60;font-size:11.5px">以下患者（含线上购药与微信转方购药）由AI在《诊后随访室》自动问询并识别好转归档，余药到期AI将自动发复诊邀约：</div>';
+  } else if (ui.queue === 'invite' && ui.inviteFilter === 'invited') {
+    bannerHint = '<div style="padding:8px 14px;background:#eef4fb;color:#3b699e;font-size:11.5px;border-bottom:1px solid #e2ecf7">到达余药提前量时AI已在《诊后随访室》主动下发邀约消息+复诊通道卡（48h观察中；挂号或微信转方后自动流转）</div>';
+  } else if (ui.queue === 'invite' && ui.inviteFilter === 'overdue') {
+    bannerHint = '<div style="padding:8px 14px;background:#fff9f5;color:#7b5b47;font-size:11.5px;border-bottom:1px solid #f3e6dc">以下为AI主动邀约满48h仍未复诊（未挂号且未微信转方购药）患者，可更新标签并复制破冰文案进微信触达：</div>';
+  }
+
+  let listHtml = '';
+  if (!enabledIds.length) {
+    listHtml = '<div style="padding:56px 24px;text-align:center;color:#888">您负责的专家均已关闭AI管理<br><button class="textbtn" style="margin-top:10px" data-act="open-ai-settings-from-hub">前往开启专家AI设置 ›</button></div>';
+  } else if (!list.length) {
+    listHtml = '<div style="padding:56px 20px;text-align:center;color:#999">当前列表暂无记录</div>';
+  } else if (ui.queue === 'revisited') {
+    /* 已复诊静态只读行：展示基本信息 + 线上挂号/微信转方/线下门诊徽章，点击不进会话，无首单标 */
+    listHtml = list.map(p => {
+      const showExpHint = db.expertFilter === 'all' ? '<span class="exphint">· '+esc(db.experts[p.expert].short)+'</span>' : '';
+      const ch = p.revisitChannel || 'online';
+      const badgeCls = ch === 'online' ? 'online' : ch === 'wx_transfer' ? 'wx' : 'offline';
+      const badgeTxt = ch === 'online' ? '线上挂号' : ch === 'wx_transfer' ? '微信转方' : '线下门诊';
+      return '<div class="cleanrow static-row">' +
+        avatarSvg(p) +
+        '<div class="cbody">' +
+          '<div><span class="cname">'+esc(p.name)+'</span><span class="agepill">'+p.sex+' '+p.age+'岁</span>'+firstOrderTag(p)+showExpHint+'</div>' +
+        '</div>' +
+        '<span class="revisit-badge '+badgeCls+'">'+badgeTxt+'</span>' +
+      '</div>';
+    }).join('');
+  } else {
+    listHtml = list.map(p => {
+      const showBox = (ui.queue === 'deal') ||
+                      (ui.queue === 'edu' && ui.eduFilter === 'pending') ||
+                      (ui.queue === 'invite' && ui.inviteFilter === 'overdue');
+      const okCheck = canCheck(p);
+      const isChecked = okCheck && ui.selected.includes(p.id);
+      const showExpHint = db.expertFilter === 'all' ? '<span class="exphint">· '+esc(db.experts[p.expert].short)+'</span>' : '';
+      const showSrc = rxSourceTag(p, ui.queue === 'deal' && ui.dealFilter === 'unpaid');
+
+      let rowPrefix = p.prefix || '';
+      let rowSummary = p.summary || '';
+      let pfxClass = 'prefix';
+      let rightAction = '';
+      let showInlineTime = true;
+
+      if (ui.queue === 'deal') {
+        if (ui.dealFilter === 'unpaid') {
+          showInlineTime = false;
+          rightAction = '<button class="ghost-pill-btn" data-act="single-pay" data-id="'+p.id+'">催购药</button>';
+        } else if (ui.dealFilter === 'unprescribed') {
+          rowPrefix = '';
+          showInlineTime = false;
+          rightAction = '<button class="ghost-pill-btn" data-act="single-rx" data-id="'+p.id+'">催开方</button>';
+        }
+      } else if (ui.queue === 'edu') {
+        showInlineTime = false;
+        if (ui.eduFilter === 'pending') {
+          pfxClass = 'prefix';
+          rightAction = '<button class="ghost-pill-btn" data-act="single-edu" data-id="'+p.id+'">确认发送</button>';
+        } else {
+          pfxClass = 'prefix ai';
+          rightAction = '<span class="ctime">'+esc(p.timeLabel)+'</span>';
+        }
+      } else if (ui.queue === 'day3') {
+        if (p.day3State === 'auto') pfxClass = 'prefix ai';
+      } else if (ui.queue === 'invite') {
+        showInlineTime = false;
+        if (ui.inviteFilter === 'invited') {
+          pfxClass = 'prefix wait';
+          rightAction = '<button class="ghost-pill-btn green" data-act="open-sim-revisit" data-id="'+p.id+'">模拟复诊 ▾</button>';
+        } else {
+          rightAction = '<button class="ghost-pill-btn gray" data-act="open-reason" data-id="'+p.id+'">' + esc(p.reason || '未回复') + ' ▾</button>';
+        }
+      }
+
+      return '<div class="cleanrow">' +
+        (showBox ? (
+          '<button class="chkbtn" data-act="toggle-sel" data-id="'+p.id+'" aria-label="勾选'+esc(p.name)+'">' +
+            '<span class="chk '+(isChecked?'on':(!okCheck?'locked':''))+'">' + (isChecked ? icon('check') : (!okCheck ? icon('lock') : '')) + '</span>' +
+          '</button>'
+        ) : '') +
+        avatarSvg(p) +
+        '<button class="cbody" data-act="open-chat-hub" data-id="'+p.id+'">' +
+          '<div class="row spread">' +
+            '<div><span class="cname">'+esc(p.name)+'</span><span class="agepill">'+p.sex+' '+p.age+'岁</span>'+firstOrderTag(p)+showSrc+showExpHint+'</div>' +
+            (showInlineTime ? '<span class="ctime">'+esc(p.timeLabel)+'</span>' : '') +
+          '</div>' +
+          '<p class="csub">'+(rowPrefix ? '<span class="'+pfxClass+'">'+esc(rowPrefix)+'</span>' : '')+esc(rowSummary)+'</p>' +
+        '</button>' +
+        rightAction +
+      '</div>';
+    }).join('');
+  }
+
+  let ctaHtml = '';
+  if (enabledIds.length) {
+    const selCount = checkedInList.length;
+    if (ui.queue === 'deal' && ui.dealFilter === 'unpaid' && checkableIds.length) {
+      ctaHtml = '<div class="bottom-cta"><button class="cta-main" data-act="open-batch-pay">批量提醒患者购药'+(selCount ? '（已选'+selCount+'人）' : '（全部'+checkableIds.length+'人）')+'</button></div>';
+    } else if (ui.queue === 'deal' && ui.dealFilter === 'unprescribed' && checkableIds.length) {
+      ctaHtml = '<div class="bottom-cta"><button class="cta-main" data-act="open-batch-rx">批量催专家开方'+(selCount ? '（已选'+selCount+'人）' : '（全部'+checkableIds.length+'人）')+'</button></div>';
+    } else if (ui.queue === 'edu' && ui.eduFilter === 'pending' && checkableIds.length) {
+      ctaHtml = '<div class="bottom-cta"><button class="cta-main" data-act="open-batch-edu">确认文案并发送宣教'+(selCount ? '（已选'+selCount+'人）' : '（全部'+checkableIds.length+'人）')+'</button></div>';
+    } else if (ui.queue === 'invite' && ui.inviteFilter === 'overdue' && checkableIds.length) {
+      ctaHtml = '<div class="bottom-cta"><button class="cta-main" data-act="open-batch-invite">批量复制/发送破冰文案'+(selCount ? '（已选'+selCount+'人）' : '（全部'+checkableIds.length+'人）')+'</button></div>';
+    }
+  }
+
+  return '<header class="pagehead">' +
+      '<div class="headside"><button class="iconbtn" data-act="back-workbench" aria-label="返回工作台">'+icon('back')+'</button></div>' +
+      '<h2>AI患者管理</h2>' +
+      '<div class="headside right">' +
+        '<button class="iconbtn" data-act="toggle-search" aria-label="搜索">'+icon('search')+'</button>' +
+        '<button class="iconbtn" data-act="reset-all" aria-label="重置演示数据" title="恢复初始演示数据">'+icon('refresh')+'</button>' +
+        '<button class="iconbtn" data-act="open-ai-settings-from-hub" aria-label="AI设置">'+icon('gear')+'</button>' +
+      '</div>' +
+    '</header>' +
+    (ui.searchOpen ? (
+      '<div style="background:#fff;padding:6px 14px 10px;display:flex;gap:8px;border-bottom:1px solid var(--line)">' +
+        '<input id="search-input" style="flex:1;border:1px solid #e5e2dc;border-radius:8px;padding:7px 11px;font-size:13px;background:#f8f7f5" placeholder="搜索患者姓名、病种、“首单”或“微信转方”..." value="'+esc(ui.search)+'">' +
+        (ui.search ? '<button class="textbtn" data-act="clear-search">清除</button>' : '') +
+      '</div>'
+    ) : '') +
+    '<div class="subbar">' +
+      '<button class="exp-btn" data-act="pick-expert"><span>'+esc(expLabel)+'</span>'+icon('down')+'</button>' +
+      '<span class="kpi-inline">21天复诊购药率 <b>'+kpi.rate+'%</b> ('+kpi.paid+'/'+kpi.cohort+')</span>' +
+    '</div>' +
+    '<div class="stage-grid5" role="tablist" aria-label="诊后正序5阶段导航">' +
+      '<button class="stage-pill '+(ui.queue==='deal'?'active':'')+'" data-act="queue" data-val="deal"><span>待成单</span><em>'+cDealTodo+'</em></button>' +
+      '<button class="stage-pill '+(ui.queue==='edu'?'active':'')+'" data-act="queue" data-val="edu"><span>患者宣教</span><em>'+cEduPending+'</em></button>' +
+      '<button class="stage-pill '+(ui.queue==='day3'?'active':'')+'" data-act="queue" data-val="day3"><span>用药回访</span><em>'+cDay3Need+'</em></button>' +
+      '<button class="stage-pill wide '+(ui.queue==='invite'?'active':'')+'" data-act="queue" data-val="invite"><span>邀约复诊</span><em>'+cInviteOverdue+'</em></button>' +
+      '<button class="stage-pill wide '+(ui.queue==='revisited'?'active':'')+'" data-act="queue" data-val="revisited"><span>已复诊</span><em class="done">'+cRevAll+'</em></button>' +
+    '</div>' +
+    contextHtml +
+    '<div class="main white">' +
+      bannerHint +
+      listHtml +
+    '</div>' +
+    ctaHtml;
+}
+
+/* 《我的咨询》：100%纯净单医生维度（仅承载48h付费图文/视频问诊室，与独立诊后随访室物理隔离） */
+function renderMyConsult(){
+  const doc = db.experts[db.currentDocId];
+  const onlineConsultPatients = db.patients.filter(p => p.expert === db.currentDocId && p.rxSource !== 'wx_transfer' && p.queue !== 'revisited');
+  const fvDoc = db.firstVisitPatients.filter(f => f.expert === db.currentDocId);
+
+  const cReply = fvDoc.length;
+  const cUnprescribed = onlineConsultPatients.filter(p => p.queue === 'deal' && p.dealState === 'unprescribed').length + fvDoc.filter(f => f.status === 'unprescribed').length;
+  const cUnpaid = onlineConsultPatients.filter(p => p.queue === 'deal' && p.dealState === 'unpaid').length + fvDoc.filter(f => f.status === 'unpaid').length;
+  const cLegacyTodayRevisit = 6;
+
+  return '<div class="consult-top">' +
+      '<div class="top-tabs"><span>AI诊室</span><span class="active">我的咨询</span></div>' +
+      '<span style="font-size:11px;color:#999">'+esc(doc.name)+'医生</span>' +
+    '</div>' +
+    '<div class="main white">' +
+      '<div class="stat4">' +
+        '<button data-act="legacy-toast" data-val="待回复">待回复 <b>'+cReply+'</b>人</button>' +
+        '<button data-act="legacy-toast" data-val="待开方">待开方 <b>'+cUnprescribed+'</b>人</button>' +
+        '<button data-act="open-legacy" data-val="legacy-unpaid">待购药 <b>'+cUnpaid+'</b>人</button>' +
+        '<button data-act="open-legacy" data-val="legacy-revisit">待复诊 <b>'+cLegacyTodayRevisit+'</b>人</button>' +
+      '</div>' +
+      '<div class="visit3">' +
+        '<div class="vcard"><b>0</b><span>电话问诊</span></div>' +
+        '<div class="vcard"><b>0</b><span>视频看诊</span></div>' +
+        '<div class="vcard"><b>0</b><span>门诊看诊</span></div>' +
+      '</div>' +
+      '<div class="sec-head">付费问诊会话（48h时限 · 独立诊后随访室不混入此处）</div>' +
+      fvDoc.map(f => (
+        '<button class="imrow" data-act="fv-toast">' +
+          '<div class="avwrap">' + avatarSvg(f) + '<span class="avtag '+(f.sex==='女'?'female':'')+'">'+f.sex+' '+f.age+'岁</span></div>' +
+          '<div class="grow">' +
+            '<div class="row spread"><div><span class="imtitle">'+esc(f.name)+'</span>'+firstOrderTag(f)+'<span class="imtag">图文咨询</span></div><span class="ctime">'+esc(f.time)+'</span></div>' +
+            '<p class="imsub">'+esc(f.sub)+'</p>' +
+          '</div>' +
+        '</button>'
+      )).join('') +
+      onlineConsultPatients.slice(0, 5).map(p => {
+        const isClosed48 = /关单/.test(p.consult48hState || '');
+        const tag = isClosed48 ? '[已满48h关单]' : p.dealState === 'unpaid' ? '[48h内·待购药]' : p.dealState === 'unprescribed' ? '[48h内·待开方]' : '[48h内·已购药]';
+        return '<button class="imrow" data-act="open-chat-consult" data-id="'+p.id+'">' +
+          '<div class="avwrap">' + avatarSvg(p) + '<span class="avtag '+(p.sex==='女'?'female':'')+'">'+p.sex+' '+p.age+'岁</span></div>' +
+          '<div class="grow">' +
+            '<div class="row spread"><div><span class="imtitle">'+esc(p.name)+'</span>'+firstOrderTag(p)+'<span class="imtag" style="'+(isClosed48?'background:#b5b5b5':'')+'">'+(isClosed48?'已关单':'图文咨询')+'</span></div><span class="ctime">'+esc(p.timeLabel||'')+'</span></div>' +
+            '<p class="imsub"><span class="prefix" style="'+(isClosed48?'color:#888':'')+'">'+tag+'</span>'+esc(p.consult48hNote||p.summary||'')+'</p>' +
+          '</div>' +
+        '</button>';
+      }).join('') +
+    '</div>' +
+    renderBottomNav();
+}
+
+function renderLegacySubpage(){
+  const doc = db.experts[db.currentDocId];
+  const isUnpaid = ui.subPage === 'legacy-unpaid';
+  const list = db.patients.filter(p => p.expert === db.currentDocId && (isUnpaid ? (p.queue === 'deal' && p.dealState === 'unpaid') : (p.queue === 'invite')));
+  return '<header class="pagehead">' +
+      '<div class="headside"><button class="iconbtn" data-act="close-legacy">'+icon('back')+'</button></div>' +
+      '<h2>'+(isUnpaid ? '待购药患者' : '待复诊患者')+'</h2>' +
+      '<div class="headside"></div>' +
+    '</header>' +
+    '<div class="main" style="background:#f5f3ee">' +
+      '<div style="background:#fff;padding:16px;margin:8px 0;display:flex;align-items:center;justify-content:space-between">' +
+        '<div><b style="font-size:15.5px">'+(isUnpaid ? '全部待购药' : '全部待复诊')+'</b><p class="muted" style="font-size:12.5px;margin-top:4px">共'+(isUnpaid ? (list.length+1) : doc.legacyRevisitCount)+'人（仅'+esc(doc.name)+'医生原生全量名单）</p></div>' +
+        icon('chev','muted') +
+      '</div>' +
+      '<div style="background:#fff;padding:11px 16px;border-bottom:1px solid #f2f1ee;display:flex;justify-content:space-between;font-size:14px">' +
+        '<span>'+(isUnpaid ? '今日待购药' : '今日待复诊')+'</span><span>共'+list.length+'人</span>' +
+      '</div>' +
+      list.map(p => (
+        '<div class="cleanrow">' +
+          avatarSvg(p) +
+          '<button class="cbody" data-act="open-chat-consult" data-id="'+p.id+'">' +
+            '<div><span class="cname">'+esc(p.name)+'</span><span class="agepill">'+p.sex+' '+p.age+'岁</span>'+firstOrderTag(p)+'</div>' +
+            '<p class="csub">'+(isUnpaid ? ('开方：'+(p.rxTime || '12月25日 10:07')) : ('应复诊：'+(p.revisitDate || '2026年12月26日')))+'</p>' +
+          '</button>' +
+          (!isUnpaid ? '<button class="ghost-pill-btn" data-act="legacy-remind">提醒复诊</button>' : '') +
+        '</div>'
+      )).join('') +
+    '</div>' +
+    (!isUnpaid ? '<div class="bottom-cta"><button class="cta-main" data-act="legacy-remind">一键提醒复诊</button></div>' : '');
+}
+
+/* 方案B核心落地：
+   - ui.roomMode === 'followup'（从AI患者管理进入）：独立长效《XX主任团队·诊后随访室》（挂载处方快照 + 事件驱动受控回复窗防免费白嫖 + 历史问诊穿透）
+   - ui.roomMode === 'consult48h'（从我的咨询进入）：原版48h付费图文问诊诊室（到期关单，一键跳转随访室对照） */
+function renderChatPage(){
+  const p = curP();
+  const ex = db.experts[p.expert];
+
+  if (ui.roomMode === 'consult48h') {
+    const isClosed48 = /关单/.test(p.consult48hState || '');
+    return '<header class="chat-head">' +
+        '<button class="iconbtn" data-act="back-from-chat" aria-label="返回">'+icon('back')+'</button>' +
+        avatarSvg(p) +
+        '<div class="grow">' +
+          '<h2>'+esc(p.name)+firstOrderTag(p)+'<span class="room-pill limit48">原48h付费问诊室</span></h2>' +
+          '<small class="muted">'+esc(p.consult48hState || '48h付费图文问诊')+'</small>' +
+        '</div>' +
+      '</header>' +
+      '<div class="chat-subnav">' +
+        '<button data-act="open-history-consult">问诊单</button>' +
+        '<button data-act="open-rx-snapshot">处方记录</button>' +
+        '<span class="chat-count-box">单次48h时限</span>' +
+      '</div>' +
+      '<div class="main chat-area" id="chat-scroll">' +
+        '<span class="time-chip">原48h付费图文问诊记录（与诊后随访室物理隔离）</span>' +
+        '<div class="scard" style="font-size:13px;line-height:1.65;color:#444">' +
+          '<b>问诊单状态：'+esc(p.consult48hState || '48h内')+'</b>' +
+          '<p style="margin-top:6px;color:#666">'+esc(p.consult48hNote || p.summary)+'</p>' +
+        '</div>' +
+        '<div class="rx-card">' +
+          '<div class="rx-head"><b>问诊处方单</b><span>'+esc(p.rxTime || p.lastRxDate || '本轮就诊')+'</span></div>' +
+          '<div style="font-size:14px;font-weight:500">'+esc(p.name)+' · '+esc(p.dx)+'</div>' +
+          '<div class="rx-dash"></div>' +
+          '<div style="font-size:12.5px;color:#666">方案：'+esc(p.rxDetail || p.oldRx || '中药调理方')+'</div>' +
+        '</div>' +
+        (isClosed48
+          ? '<div class="follow-divider"><span>问诊已满48h自动关单归档 · 防止免费无限追问</span></div>'
+          : '') +
+      '</div>' +
+      '<div class="ai-dock">' +
+        '<span>'+(isClosed48 ? '原问诊室已满48h关单，诊后服务由独立随访室承接' : '诊后宣教/回访/邀约均在独立《诊后随访室》执行')+'</span>' +
+        '<button class="dock-btn primary" data-act="switch-to-followup">进入诊后随访室 ›</button>' +
+      '</div>' +
+      '<div class="chat-tools">' +
+        '<button data-act="info-toast">'+icon('doc')+'<span>发问诊单</span></button>' +
+        '<button data-act="sim-prescribe" data-id="'+p.id+'">'+icon('edit')+'<span>在线开方</span></button>' +
+        '<button data-act="info-toast">'+icon('phone')+'<span>电话问诊</span></button>' +
+        '<button data-act="quick-reply-sheet">'+icon('chat')+'<span>快捷回复</span></button>' +
+        '<button data-act="info-toast">'+icon('plus')+'<span>更多功能</span></button>' +
+      '</div>' +
+      '<div class="chat-inputbar">' +
+        '<input id="chat-input" '+(isClosed48?'disabled placeholder="原图文问诊单已满48h自动关单，不可继续发言"':'placeholder="原48h图文问诊室回复..."')+' value="'+esc(ui.chatInput)+'">' +
+        '<button class="ghost-pill-btn" '+(isClosed48?'disabled':'')+' data-act="send-chat">发送</button>' +
+      '</div>';
+  }
+
+  /* 独立长效《XX主任团队·诊后随访室》 */
+  const aiOnForDoc = db.aiMasterOn && ex.aiOn;
+  const srcLabel = p.rxSource === 'wx_transfer' ? '微信转方' : '线上问诊';
+  const winOpen = isReplyWindowOpen(p);
+
+  const msgHtml = p.messages.map(m => {
+    if (m.divider) {
+      return '<div class="follow-divider"><span>'+esc(m.divider)+'</span></div>';
+    }
+    if (m.rxCard) {
+      return '<div class="rx-card">' +
+        '<div class="rx-head"><b>处方单快照'+rxSourceTag(p, true)+'</b><span>'+esc(m.time)+'</span></div>' +
+        '<div style="font-size:14px;font-weight:500">'+esc(p.name)+'　'+p.sex+'　'+p.age+'岁 · '+esc(p.dx)+'</div>' +
+        '<div class="rx-dash"></div>' +
+        '<div style="font-size:12.5px;color:#666;line-height:1.65">开方专家：'+esc(ex.short)+'<br>方案内容：'+esc(p.rxDetail || p.oldRx || m.text || '见处方单详情')+'</div>' +
+        '<button class="rx-btn" data-act="open-rx-snapshot">查看完整处方快照</button>' +
+      '</div>';
+    }
+    if (m.regCard) {
+      return renderRegChannelCard(ex, p.id);
+    }
+    if (m.eduCard) {
+      const badgeTxt = m.autoSent ? '收到药 · AI自动发送' : '购药后 · 人工确认发送';
+      return '<div class="edu-card">' +
+        '<div class="row spread"><b style="font-size:14px;color:#234937">个性化患者宣教卡</b><span class="edu-tag-pill '+(m.autoSent?'auto':'')+'">'+badgeTxt+'</span></div>' +
+        '<div class="edu-sec"><b>1. 用药指导：</b>'+esc(m.usage)+'</div>' +
+        '<div class="edu-sec"><b>2. 忌口禁忌：</b>'+esc(m.taboo)+'</div>' +
+        '<div class="edu-sec"><b>3. 运动与食疗：</b>'+esc(m.lifestyle)+'</div>' +
+      '</div>';
+    }
+    const isRight = m.by === 'doc' || m.by === 'ai';
+    const imgsHtml = (m.wxImages && m.wxImages.length)
+      ? '<div class="chat-wx-imgs">' + m.wxImages.map(u => '<img src="'+esc(u)+'" alt="患者微信聊天截图" data-act="zoom-img" data-val="'+esc(u)+'">').join('') + '</div>'
+      : '';
+    return '<div class="msg-row '+(isRight?'right':'')+'">' +
+      avatarSvg(isRight ? {color:'sand'} : p) +
+      '<div class="msg-col">' +
+        '<div class="msg-tag">'+(m.by==='ai' ? (ex.short+'AI随访助手 · 服务通知同步 ') : m.by==='doc' ? (m.sender||ex.short+'医助')+' ' : (m.wxSource ? m.wxSource+' ' : ''))+esc(m.time)+'</div>' +
+        '<div class="bub '+(m.by==='ai'?'aibub':m.by==='doc'?'human':'')+'">' +
+          (m.by==='ai' ? '<div class="ai-badge">'+icon('spark')+'诊后随访AI自动触达</div><br>' : '') +
+          imgsHtml +
+          (m.text ? esc(m.text).replace(/\n/g,'<br>') : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  let dockHtml = '';
+  if (aiOnForDoc) {
+    if (p.queue === 'deal' && p.dealState === 'unpaid') {
+      dockHtml = '<div class="ai-dock"><span>'+(p.rxSource==='wx_transfer'?'微信转方待付（付款即入已复诊）':'AI满'+ex.payHours+'h已催付，仍未支付')+'</span><div class="ai-dock-btns">' +
+        '<button class="dock-btn" data-act="copy-pay" data-id="'+p.id+'">复制催付语</button>' +
+        '<button class="dock-btn primary" data-act="sim-paid" data-id="'+p.id+'">模拟患者已购药</button></div></div>';
+    } else if (p.queue === 'deal' && p.dealState === 'unprescribed') {
+      dockHtml = '<div class="ai-dock"><span>患者已挂号等待专家开方</span><div class="ai-dock-btns">' +
+        '<button class="dock-btn" data-act="single-rx" data-id="'+p.id+'">查看催开方单</button>' +
+        '<button class="dock-btn primary" data-act="sim-prescribe" data-id="'+p.id+'">模拟专家开方</button></div></div>';
+    } else if (p.queue === 'edu' && p.eduState === 'pending') {
+      dockHtml = '<div class="ai-dock"><span>'+(p.rxSource==='wx_transfer'?'微信转方已购药·宣教待确认':'购药后宣教待确认文案')+'</span><div class="ai-dock-btns">' +
+        '<button class="dock-btn" data-act="copy-edu-one" data-id="'+p.id+'">复制发微信</button>' +
+        '<button class="dock-btn primary" data-act="single-edu" data-id="'+p.id+'">确认并发送宣教</button></div></div>';
+    } else if (p.queue === 'edu' && p.eduState === 'sent' && p.eduMoment === '购药后') {
+      dockHtml = '<div class="ai-dock"><span>购药宣教已确认（收药将自动发）</span><div class="ai-dock-btns">' +
+        '<button class="dock-btn primary" data-act="sim-pkg-received" data-id="'+p.id+'">模拟顺丰签收(AI自动发)</button></div></div>';
+    } else if (p.queue === 'day3' && p.day3State === 'need') {
+      dockHtml = '<div class="ai-dock"><span>'+(p.day3Type==='timeout'?'AI发回访超24h未读，可去微信补问':p.day3Type==='risk'?'已熔断后续AI自动催复诊，需转交专家':'AI已暂停追问，需人工防断药安抚')+'</span><div class="ai-dock-btns">' +
+        (p.day3Type==='timeout'
+          ? '<button class="dock-btn primary" data-act="copy-day3" data-id="'+p.id+'">复制微信回访语</button>'
+          : '<button class="dock-btn primary" data-act="resolve-day3" data-id="'+p.id+'">发送安抚/请示专家</button>') +
+      '</div></div>';
+    } else if (p.queue === 'invite' && p.inviteState === 'invited') {
+      dockHtml = '<div class="ai-dock"><span>AI已主动发邀约+通道卡（48h内）</span><div class="ai-dock-btns">' +
+        '<button class="dock-btn primary" data-act="open-sim-revisit" data-id="'+p.id+'">模拟复诊（挂号/转方）</button></div></div>';
+    } else if (p.queue === 'invite' && p.inviteState === 'overdue') {
+      dockHtml = '<div class="ai-dock"><span>AI邀约超48h未复诊，需微信破冰</span><div class="ai-dock-btns">' +
+        '<button class="dock-btn" data-act="open-sim-revisit" data-id="'+p.id+'">模拟复诊</button>' +
+        '<button class="dock-btn primary" data-act="single-invite" data-id="'+p.id+'">复制微信破冰语</button></div></div>';
+    }
+  }
+
+  const showWxPaste = canPasteWechatReply(p);
+
+  return '<header class="chat-head">' +
+      '<button class="iconbtn" data-act="back-from-chat" aria-label="返回">'+icon('back')+'</button>' +
+      avatarSvg(p) +
+      '<div class="grow">' +
+        '<h2><span>'+esc(p.name)+'</span>'+firstOrderTag(p)+'<span class="room-pill">独立诊后随访室</span></h2>' +
+        '<small class="muted">'+p.sex+' '+p.age+'岁 · '+esc(ex.short)+'团队（不占专家《我的咨询》）</small>' +
+      '</div>' +
+    '</header>' +
+    '<div class="chat-subnav">' +
+      '<button data-act="open-rx-snapshot">处方快照</button>' +
+      '<button data-act="open-history-consult">原48h问诊档案</button>' +
+      '<span class="chat-count-box">本单来源：'+srcLabel+'</span>' +
+    '</div>' +
+    '<div class="window-guard-bar '+(winOpen?'open':'')+'">' +
+      '<span>'+(winOpen ? '● 随访回复窗开启中（支持患者反馈用药情况）' : '🔒 受控防白嫖模式：非回访期求诊AI自动弹挂号卡拦截')+'</span>' +
+      '<button class="guard-link" data-act="sim-free-ask" data-id="'+p.id+'">演示防白嫖拦截</button>' +
+    '</div>' +
+    '<div class="chat-stage-wrap">' +
+      '<div class="main chat-area '+(showWxPaste?'has-fab':'')+'" id="chat-scroll">' +
+        '<span class="time-chip">患者×'+esc(ex.short)+' 专属诊后随访室（不受48h关单限制）</span>' +
+        msgHtml +
+      '</div>' +
+      (showWxPaste
+        ? '<button class="wx-paste-fab" data-act="open-paste" data-id="'+p.id+'" aria-label="粘微信回复">'+icon('img')+'<span>粘微信回复</span></button>'
+        : '') +
+    '</div>' +
+    dockHtml +
+    '<div class="chat-inputbar">' +
+      '<button class="quick-chip-btn" data-act="quick-reply-sheet">快捷话术</button>' +
+      '<input id="chat-input" placeholder="医助在随访室主动留言（同步开启临时回复窗）..." value="'+esc(ui.chatInput)+'">' +
+      '<button class="ghost-pill-btn" data-act="send-chat">发送</button>' +
+    '</div>';
+}
+
+/* 个人中心与两级设置 */
+function renderMinePage(){
+  const doc = db.experts[db.currentDocId];
+  return '<header class="pagehead"><div class="headside"></div><h2>个人中心</h2><div class="headside"></div></header>' +
+    '<div class="main" style="background:#f6f6f6">' +
+      '<section class="me-card">' +
+        '<div class="row">' +
+          '<div class="avatar" style="width:56px;height:56px">'+avatarSvg({color:'sand'}).replace('<div class="avatar">','').replace('</div>','')+'</div>' +
+          '<div class="grow">' +
+            '<div><b style="font-size:19px">'+esc(doc.name)+'</b><span class="me-lv">Lv.9 精诚大医</span></div>' +
+            '<p class="muted" style="font-size:12.5px;margin-top:5px">'+esc(doc.hospital)+'　'+esc(doc.title)+'</p>' +
+            '<span class="adv-badge" style="margin-top:6px">高级账号：杨婉莹（负责3位专家）</span>' +
+          '</div>' +
+          icon('chev','muted') +
+        '</div>' +
+        '<div class="me-grid">' +
+          '<div><span class="me-ico">'+icon('spark')+'</span><span>等级积分</span></div>' +
+          '<div><span class="me-ico">'+icon('doc')+'</span><span>锦旗墙</span></div>' +
+          '<div><span class="me-ico">'+icon('user')+'</span><span>个人简介</span></div>' +
+          '<div><span class="me-ico">'+icon('check')+'</span><span>认证资质</span></div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="invite-bar"><b>邀请同行</b><span>奖励加码·双方有奖 ›</span></div>' +
+      '<div class="me-list">' +
+        '<button class="me-row" data-act="info-toast">'+icon('pc','lead')+'<span class="grow">医生工作室电脑版<span class="new-pill">new</span></span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="info-toast">'+icon('doc','lead')+'<span class="grow">固生堂互联网医院介绍</span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="info-toast">'+icon('headset','lead')+'<span class="grow">客服电话</span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="info-toast">'+icon('book','lead')+'<span class="grow">使用说明</span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="info-toast">'+icon('eye','lead')+'<span class="grow">悬浮窗设置</span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="open-sys-settings">'+icon('gear','lead')+'<span class="grow">设置</span><small class="'+(db.aiMasterOn?'red':'muted')+'" style="margin-right:4px">AI管理：'+(db.aiMasterOn?'已开启':'已关闭')+'</small>'+icon('chev','muted')+'</button>' +
+      '</div>' +
+      '<button class="unbind-btn" data-act="info-toast">解除绑定</button>' +
+    '</div>' +
+    renderBottomNav();
+}
+
+function renderSysSettings(){
+  return '<header class="pagehead">' +
+      '<div class="headside"><button class="iconbtn" data-act="back-mine">'+icon('back')+'</button></div>' +
+      '<h2>设置</h2><div class="headside"></div>' +
+    '</header>' +
+    '<div class="main" style="background:#f6f6f6">' +
+      '<div style="height:10px"></div>' +
+      '<div class="me-list">' +
+        '<button class="me-row" data-act="open-ai-settings-from-mine">' +
+          icon('spark','lead') +
+          '<div class="grow"><b>AI患者管理设置</b><p class="muted" style="font-size:12px;margin-top:3px">工作台总开关，及各专家宣教、回访、催购药与AI主动邀约复诊时机</p></div>' +
+          '<small class="'+(db.aiMasterOn?'green':'muted')+'" style="font-weight:600">'+(db.aiMasterOn?'已开启':'已关闭')+'</small>' +
+          icon('chev','muted') +
+        '</button>' +
+        '<button class="me-row" data-act="info-toast"><span class="grow">新消息通知设置</span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="info-toast"><span class="grow">账号与隐私安全</span>'+icon('chev','muted')+'</button>' +
+        '<button class="me-row" data-act="info-toast"><span class="grow">关于固生堂互医 (v6.6.0)</span>'+icon('chev','muted')+'</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderAiSettings(){
+  const ex = db.experts[ui.settingExpTab];
+  return '<header class="pagehead">' +
+      '<div class="headside"><button class="iconbtn" data-act="back-from-ai-settings">'+icon('back')+'</button></div>' +
+      '<h2>AI患者管理设置</h2>' +
+      '<div class="headside right"><button class="textbtn" style="padding:0 8px" data-act="reset-all">重置演示</button></div>' +
+    '</header>' +
+    '<div class="main set-wrap">' +
+      '<div class="scard">' +
+        '<div class="row spread">' +
+          '<div class="grow">' +
+            '<b style="font-size:15px">启用工作台「AI患者管理」总开关</b>' +
+            '<p class="muted" style="font-size:12px;margin-top:4px;line-height:1.5">关闭后，工作台首页隐藏AI待办卡片，所有专家停止AI宣教、回访、催购药与主动邀约。</p>' +
+          '</div>' +
+          '<button class="switch '+(db.aiMasterOn?'on':'')+'" data-act="toggle-master" role="switch" aria-checked="'+db.aiMasterOn+'" aria-label="AI患者管理总开关"></button>' +
+        '</div>' +
+      '</div>' +
+
+      (db.aiMasterOn ? (
+        '<div style="font-size:12.5px;color:#666;font-weight:600;margin:14px 2px 8px">按您负责的专家独立设置（点击切换专家）</div>' +
+        '<div class="chipbar" style="margin:0 0 11px">' +
+          ['ruan','wang','liu'].map(id => {
+            const e = db.experts[id];
+            return '<button class="chip '+(ui.settingExpTab===id?'active':'')+'" data-act="set-exp-tab" data-val="'+id+'">'+esc(e.short)+' · '+(e.aiOn?'开':'关')+'</button>';
+          }).join('') +
+        '</div>' +
+
+        '<div class="scard">' +
+          '<div class="row spread">' +
+            '<div><b style="font-size:14.5px">为「'+esc(ex.short)+'」开启AI患者管理</b><p class="muted" style="font-size:12px;margin-top:2px">若该专家暂不愿使用AI，可单独关闭，不影响其他专家</p></div>' +
+            '<button class="switch '+(ex.aiOn?'on':'')+'" data-act="toggle-exp-ai"></button>' +
+          '</div>' +
+          (ex.aiOn ? (
+            '<div class="line"></div>' +
+            '<div class="row spread">' +
+              '<div class="grow"><b style="font-size:13.5px">1. 收到药后AI自动发送患者宣教</b><p class="muted" style="font-size:11.5px;margin-top:2px">购药后宣教经人工确认一次后，顺丰签收时AI在《诊后随访室》自动下发收药宣教</p></div>' +
+              '<button class="switch '+(ex.eduAutoOn?'on':'')+'" data-act="toggle-exp-edu"></button>' +
+            '</div>' +
+            '<div class="line"></div>' +
+            '<b style="font-size:13.5px">2. AI主动用药回访时机（含挂号与微信转方购药）</b>' +
+            '<p class="muted" style="font-size:11.5px;margin-top:2px">服药到点由AI在《诊后随访室》开启回复窗主动问询疗效与不适</p>' +
+            '<div class="chipbar">' +
+              [2,3,5].map(d => '<button class="chip '+(ex.day3Offset===d?'active':'')+'" data-act="set-exp-num" data-key="day3Offset" data-val="'+d+'">购药第 '+d+' 天'+(d===3?' (默认)':'')+'</button>').join('') +
+            '</div>' +
+            '<div class="chipbar">' +
+              ['10:00','15:00','19:30'].map(t => '<button class="chip '+(ex.day3Time===t?'active':'')+'" data-act="set-exp-str" data-key="day3Time" data-val="'+t+'">'+t+' 发送</button>').join('') +
+            '</div>' +
+            '<div class="line"></div>' +
+            '<b style="font-size:13.5px">3. AI主动催购药时机（含线上开方与微信转方）</b>' +
+            '<p class="muted" style="font-size:11.5px;margin-top:2px">开方后超时未付款，AI在《诊后随访室》自动温和提醒1次</p>' +
+            '<div class="chipbar">' +
+              [1,2,4].map(h => '<button class="chip '+(ex.payHours===h?'active':'')+'" data-act="set-exp-num" data-key="payHours" data-val="'+h+'">开方满 '+h+' 小时未买</button>').join('') +
+            '</div>' +
+            '<div class="line"></div>' +
+            '<div class="row spread">' +
+              '<div class="grow"><b style="font-size:13.5px">4. AI主动邀约复诊开关与时机</b><p class="muted" style="font-size:11.5px;margin-top:2px">到点自动下发邀约话术+复诊通道卡片（用药不适患者自动熔断不发）</p></div>' +
+              '<button class="switch '+(ex.inviteAutoOn?'on':'')+'" data-act="toggle-exp-invite"></button>' +
+            '</div>' +
+            (ex.inviteAutoOn ? (
+              '<div class="chipbar">' +
+                [1,2].map(d => '<button class="chip '+(ex.inviteLead===d?'active':'')+'" data-act="set-exp-num" data-key="inviteLead" data-val="'+d+'">余药 '+d+' 天主动触达</button>').join('') +
+              '</div>' +
+              '<div class="chipbar">' +
+                ['10:00','15:00','19:30'].map(t => '<button class="chip '+(ex.inviteTime===t?'active':'')+'" data-act="set-exp-str" data-key="inviteTime" data-val="'+t+'">'+t+' 发送</button>').join('') +
+              '</div>'
+            ) : '') +
+            '<div style="margin-top:12px;text-align:right"><button class="textbtn" data-act="sync-all-experts">将当前时机同步给全部负责专家</button></div>'
+          ) : '') +
+        '</div>' +
+
+        '<div class="scard">' +
+          '<div class="row spread" style="margin-bottom:12px">' +
+            '<div><span style="font-size:13.5px;font-weight:600">夜间静默保护（21:00 - 次日08:30）</span><p class="muted" style="font-size:11.5px">静默时段内AI不向患者主动发送任何消息</p></div>' +
+            '<button class="switch '+(db.globalQuietNight?'on':'')+'" data-act="toggle-global" data-val="globalQuietNight"></button>' +
+          '</div>' +
+          '<div class="row spread">' +
+            '<div><span style="font-size:13.5px;font-weight:600">自动锁止「疗效不满」禁入批量群发</span><p class="muted" style="font-size:11.5px">防止引发患者投诉</p></div>' +
+            '<button class="switch '+(db.globalAntiComplaint?'on':'')+'" data-act="toggle-global" data-val="globalAntiComplaint"></button>' +
+          '</div>' +
+        '</div>'
+      ) : (
+        '<div class="scard" style="text-align:center;padding:22px 16px">' +
+          '<p style="color:#777;font-size:13.5px;line-height:1.7">AI患者管理总开关已关闭。<br>工作台首页的AI跨专家待办卡已隐藏，App完全恢复原版形态。</p>' +
+          '<button class="btn" style="margin-top:14px;width:100%" data-act="preview-workbench-off">返回「工作台」查看原版效果</button>' +
+        '</div>'
+      )) +
+    '</div>';
+}
+
+/* 抽屉弹窗系统 */
+function renderModal(){
+  const el = document.getElementById('modal');
+  const s = ui.sheets[ui.sheets.length - 1];
+  if (!s && !ui.zoomImgUrl) { el.innerHTML = ''; return; }
+  const p = db.patients.find(x => x.id === (s?.patientId || ui.patientId)) || curP();
+  let title = '', body = '', foot = '', tall = false;
+
+  if (s) {
+    if (s.kind === 'switch-doc') {
+      title = '切换当前工作台挂载医生';
+      body = '<p class="muted" style="font-size:12px;margin-bottom:10px">切换后，原版「工作台基础数据」与「我的咨询（48h问诊室）」将切换为该单医生；而「AI患者管理（诊后随访室）」始终聚合您负责的全部专家：</p>' +
+        ['ruan','wang','liu'].map(id => {
+          const e = db.experts[id];
+          return '<button class="choice '+(db.currentDocId===id?'selected':'')+'" data-act="set-current-doc" data-val="'+id+'">' +
+            '<div><b>'+esc(e.name)+'（'+esc(e.title)+'）</b><p class="muted" style="font-size:12px;margin-top:2px">'+esc(e.hospital)+'</p></div>' +
+            (db.currentDocId===id ? icon('check','red') : '') +
+          '</button>';
+        }).join('');
+    }
+
+    else if (s.kind === 'pick-expert') {
+      const enabled = activeExpertIds();
+      title = '筛选您负责的专家（高级账号：杨婉莹）';
+      body = '<button class="choice '+(db.expertFilter==='all'?'selected':'')+'" data-act="choose-exp" data-val="all">' +
+        '<div><b>全部已开启AI的负责专家（'+enabled.length+'位）</b><p class="muted" style="font-size:12px;margin-top:2px">免切号一屏汇总所有专家的诊后待办与已复诊名单</p></div>' +
+        (db.expertFilter==='all' ? icon('check','red') : '') +
+      '</button>' +
+      ['ruan','wang','liu'].map(id => {
+        const e = db.experts[id];
+        const cnt = db.patients.filter(x => x.expert === id && (
+          (x.queue==='deal' && x.dealState!=='paid') ||
+          (x.queue==='edu' && x.eduState==='pending') ||
+          (x.queue==='day3' && x.day3State==='need') ||
+          (x.queue==='invite' && x.inviteState==='overdue')
+        )).length;
+        return '<button class="choice '+(db.expertFilter===id?'selected':'')+'" data-act="choose-exp" data-val="'+id+'" '+(e.aiOn?'':'disabled')+'>' +
+          '<div><b>'+esc(e.short)+'</b> '+(e.aiOn ? '<small class="red">人工待办 '+cnt+' 人</small>' : '<small class="muted">（已在设置中单独关闭AI）</small>') +
+          '<p class="muted" style="font-size:12px;margin-top:2px">'+esc(e.hospital)+' · 出诊：'+esc(e.slots)+'</p></div>' +
+          (db.expertFilter===id ? icon('check','red') : '') +
+        '</button>';
+      }).join('');
+    }
+
+    /* 双复诊路径演示选择器（真实还原路径①复诊挂号 vs 路径②医生微信转方购药） */
+    else if (s.kind === 'sim-revisit') {
+      const ex = db.experts[p.expert];
+      title = '模拟患者复诊转化（双路径状态流转）';
+      body = '<p class="muted" style="font-size:12px;margin-bottom:10px;line-height:1.55">当前患者：<b>'+esc(p.name)+'</b>'+firstOrderTag(p)+'（归属：'+esc(ex.short)+'）。请选择真实业务中的任一复诊转化场景验证流转：</p>' +
+        '<button class="choice" data-act="sim-book-online" data-id="'+p.id+'">' +
+          '<div class="grow"><b style="color:var(--green)">场景① 患者购买图文/视频挂号复诊</b><p class="muted" style="font-size:11.8px;margin-top:3px">完成挂号即计入【已复诊-线上挂号】（移除首单标），同步进入【待成单-待开方】等专家开方</p></div>' +
+          icon('chev','muted') +
+        '</button>' +
+        '<button class="choice" data-act="sim-wx-transfer-unpaid" data-id="'+p.id+'">' +
+          '<div class="grow"><b style="color:var(--amber)">场景②-A 医生开具「微信转方」（待患者购药）</b><p class="muted" style="font-size:11.8px;margin-top:3px">患者微信找医务/医生续方：跳过待开方，立刻移出【邀约复诊】进入【待成单-待购药(微信转方)】防重发催约</p></div>' +
+          icon('chev','muted') +
+        '</button>' +
+        '<button class="choice" data-act="sim-wx-transfer-paid" data-id="'+p.id+'">' +
+          '<div class="grow"><b style="color:var(--red-dark)">场景②-B 医生「微信转方」且患者已完成购药</b><p class="muted" style="font-size:11.8px;margin-top:3px">一步验证：购药成功即计入【已复诊-微信转方】+ 复诊购药率+1，并进入新一轮【患者宣教-待发宣教】</p></div>' +
+          icon('chev','muted') +
+        '</button>' +
+        '<button class="choice" data-act="sim-book-clinic" data-id="'+p.id+'">' +
+          '<div class="grow"><b style="color:var(--blue)">补充场景：患者预约线下门诊挂号复诊</b><p class="muted" style="font-size:11.8px;margin-top:3px">预约成功即归入【已复诊-线下门诊】（移除首单标）</p></div>' +
+          icon('chev','muted') +
+        '</button>';
+    }
+
+    /* 随访室顶部穿透1：查看处方快照 */
+    else if (s.kind === 'rx-snapshot') {
+      const ex = db.experts[p.expert];
+      title = '随访室挂载 · 处方单快照';
+      body = '<div class="scard" style="margin-bottom:10px">' +
+          '<div class="row spread" style="margin-bottom:6px"><b>'+esc(p.name)+firstOrderTag(p)+'</b>'+rxSourceTag(p, true)+'</div>' +
+          '<p style="font-size:12.5px;color:#555;line-height:1.65">开方专家：'+esc(ex.short)+'<br>中医诊断：'+esc(p.dx)+'<br>处方方案：'+esc(p.rxDetail || p.oldRx || '中药调理处方 7剂')+'</p>' +
+        '</div>' +
+        renderLastRxHerbImage(p);
+    }
+
+    /* 随访室顶部穿透2：只读穿透查看原48h问诊单与物理隔离关系 */
+    else if (s.kind === 'history-consult') {
+      const isWx = p.rxSource === 'wx_transfer';
+      title = '原48h付费问诊档案（只读穿透）';
+      body = '<div class="scard">' +
+        '<div class="row spread" style="margin-bottom:8px"><b>原问诊室状态</b><span class="edu-tag-pill '+(isWx?'':'auto')+'">'+esc(p.consult48hState || '已归档')+'</span></div>' +
+        '<p style="font-size:12.8px;color:#444;line-height:1.65">'+esc(p.consult48hNote || '原48h图文问诊室与本《诊后随访室》物理隔离：原诊室按48h准时关单结算；诊后催付、宣教、回访及复诊邀约统一在本随访室长效承接。')+'</p>' +
+      '</div>';
+      if (!isWx) {
+        foot = '<button class="btn secondary" data-act="switch-to-consult48h">去《我的咨询》查看原48h问诊室形态 ›</button>';
+      }
+    }
+
+    else if (s.kind === 'batch-edu') {
+      tall = true;
+      const list = db.patients.filter(x => ui.sheetIds.includes(x.id));
+      list.forEach(item => { if (!ui.draftTexts['edu_'+item.id]) ui.draftTexts['edu_'+item.id] = genEduScript(item); });
+      title = '确认购药后宣教文案（'+list.length+'人）';
+      body = '<p class="muted" style="font-size:12px;margin-bottom:10px">支持线上挂号购药与微信转方购药统一宣教；本次确认后，顺丰签收时AI将在《诊后随访室》自动发送收药宣教：</p>' +
+        list.map(item => (
+          '<div class="scard" style="padding:12px;margin-bottom:10px">' +
+            '<div class="row spread" style="margin-bottom:7px">' +
+              '<b>'+esc(item.name)+firstOrderTag(item)+rxSourceTag(item, true)+' <small class="muted">（'+esc(db.experts[item.expert].short)+'）</small></b>' +
+              '<span class="edu-tag-pill">待确认</span>' +
+            '</div>' +
+            '<textarea class="textarea edu-draft" style="min-height:132px" data-id="'+item.id+'">'+esc(ui.draftTexts['edu_'+item.id])+'</textarea>' +
+          '</div>'
+        )).join('');
+      foot = '<button class="btn" data-act="send-app-edu">确认并在《诊后随访室》下发（'+list.length+'人）</button>' +
+        '<button class="btn secondary" data-act="start-edu-relay">'+icon('copy')+' 确认并逐条复制文字（发患者微信）</button>';
+    }
+
+    else if (s.kind === 'batch-invite') {
+      tall = true;
+      const list = db.patients.filter(x => ui.sheetIds.includes(x.id));
+      list.forEach(item => { if (!ui.draftTexts[item.id]) ui.draftTexts[item.id] = genInviteScript(item); });
+      title = '超48h未复诊 · 微信破冰触达（'+list.length+'人）';
+      body = '<p class="muted" style="font-size:12px;margin-bottom:10px">以下患者AI主动邀约满48h未复诊，话术已兼容「小程序挂号」与「微信直接找医助转方」两种复诊方式：</p>' +
+        list.map(item => {
+          const ex = db.experts[item.expert];
+          return '<div class="scard" style="padding:12px;margin-bottom:10px">' +
+            '<div class="row spread" style="margin-bottom:6px"><b>'+esc(item.name)+firstOrderTag(item)+' <small class="muted">（归属：'+esc(ex.short)+'）</small></b><small class="red">'+esc(item.prefix || item.timeLabel)+'</small></div>' +
+            '<textarea class="textarea invite-draft" data-id="'+item.id+'">'+esc(ui.draftTexts[item.id])+'</textarea>' +
+            '<div class="reg-mini-preview">' +
+              '<div class="grow">' +
+                '<div style="font-size:12px;font-weight:700;color:var(--red-dark)">'+icon('cal')+' 随访室同步附带：'+esc(ex.short)+'复诊挂号通道卡</div>' +
+                '<div style="font-size:11px;color:#7a7268;margin-top:2px">'+esc(ex.hospital)+' · 排班：'+esc(ex.slots)+'</div>' +
+              '</div>' +
+              '<span class="edu-tag-pill">支持挂号/转方</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      foot = '<button class="btn" data-act="start-relay">'+icon('copy')+' 逐条复制破冰文案（去微信触达）</button>' +
+        '<button class="btn secondary" data-act="send-app-invite">在《诊后随访室》再次推送提醒+挂号卡（'+list.length+'人）</button>';
+    }
+
+    else if (s.kind === 'batch-pay') {
+      tall = true;
+      const list = db.patients.filter(x => ui.sheetIds.includes(x.id) && x.dealState === 'unpaid');
+      list.forEach(item => { if (!ui.draftTexts['pay_'+item.id]) ui.draftTexts['pay_'+item.id] = genPayScript(item); });
+      title = '催患者购药（'+list.length+'人 · 含微信转方）';
+      body = '<p class="muted" style="font-size:12px;margin-bottom:10px">AI满2h已在随访室自动提醒1次，支持再次推送或复制催付语去微信提醒点开处方/转方卡付款：</p>' +
+        list.map(item => (
+          '<div class="scard" style="padding:12px;margin-bottom:10px">' +
+            '<div class="row spread" style="margin-bottom:6px"><b>'+esc(item.name)+firstOrderTag(item)+rxSourceTag(item, true)+' <small class="muted">（'+esc(db.experts[item.expert].short)+'）</small></b><small class="muted">'+esc(item.rxTime)+'</small></div>' +
+            '<textarea class="textarea pay-draft" data-id="'+item.id+'">'+esc(ui.draftTexts['pay_'+item.id])+'</textarea>' +
+          '</div>'
+        )).join('');
+      foot = '<button class="btn" data-act="start-pay-relay">'+icon('copy')+' 逐条复制催付文字（去微信粘贴）</button>' +
+        '<button class="btn secondary" data-act="send-app-pay">在《诊后随访室》再次下发提醒（'+list.length+'人）</button>';
+    }
+
+    else if (s.kind === 'relay') {
+      const list = ui.relayList.map(id => db.patients.find(x => x.id === id)).filter(Boolean);
+      const idx = Math.min(ui.relayIdx, list.length - 1);
+      const cur = list[idx];
+      const mode = s.mode || 'invite';
+      const key = mode === 'pay' ? ('pay_'+cur.id) : mode === 'edu' ? ('edu_'+cur.id) : cur.id;
+      const txt = ui.draftTexts[key] || (mode === 'pay' ? genPayScript(cur) : mode === 'edu' ? genEduScript(cur) : genInviteScript(cur));
+      title = '复制纯文本（第 '+(idx+1)+' / '+list.length+' 位）';
+      body = '<div class="scard">' +
+        '<b style="font-size:15px">'+esc(cur.name)+firstOrderTag(cur)+rxSourceTag(cur, false)+'（归属：'+esc(db.experts[cur.expert].short)+'）</b>' +
+        '<p class="muted" style="font-size:12px;margin:4px 0 10px">点击下方复制后切到微信粘贴发送，回来自动切换下一位：</p>' +
+        '<div class="plainbox">'+esc(txt)+'</div>' +
+      '</div>';
+      const last = idx >= list.length - 1;
+      foot = '<button class="btn" data-act="relay-next" data-val="'+mode+'">'+icon('copy')+(last ? ' 复制文字并完成本批跟进' : ' 复制文字，自动切下一位')+'</button>';
+    }
+
+    else if (s.kind === 'batch-rx') {
+      tall = true;
+      const sel = db.patients.filter(x => ui.sheetIds.includes(x.id) && x.dealState === 'unprescribed');
+      const expIds = [...new Set(sel.map(x => x.expert))];
+      if (!expIds.includes(ui.batchExp)) ui.batchExp = expIds[0] || 'ruan';
+      const group = sel.filter(x => x.expert === ui.batchExp);
+      const ex = db.experts[ui.batchExp];
+      title = '催专家开方（'+esc(ex.short)+' · '+group.length+'人）';
+      body = (expIds.length > 1 ? (
+          '<p class="muted" style="font-size:12px;margin-bottom:6px">已按归属专家自动拆分为独立催方单，防止发错专家：</p>' +
+          '<div class="chipbar" style="margin:0 0 10px">' + expIds.map(eid => '<button class="chip '+(eid===ui.batchExp?'active':'')+'" data-act="switch-batch-exp" data-val="'+eid+'">'+esc(db.experts[eid].short)+' ('+sel.filter(x=>x.expert===eid).length+'人)</button>').join('') + '</div>'
+        ) : '') +
+        '<div class="scard" style="padding:12px;margin-bottom:10px">' +
+          '<div class="row spread" style="margin-bottom:6px"><b>催开方汇总文案（可编辑补充）</b><small class="muted">无会话记录自动填“待补充”</small></div>' +
+          '<textarea id="urge-doc-text" class="textarea" style="min-height:168px">'+esc(genUrgeDocScript(ui.batchExp, group))+'</textarea>' +
+        '</div>' +
+        '<div style="font-size:12.5px;font-weight:600;color:#555;margin:8px 2px 6px">随文附带：上次处方的药材+克数图片（共'+group.length+'张）</div>' +
+        group.map(item => renderLastRxHerbImage(item)).join('');
+      foot = '<button class="btn" data-act="copy-batch-rx">'+icon('copy')+' 复制催开方文案+处方图（发专家微信）</button>' +
+        '<button class="btn secondary" data-act="sim-batch-prescribe">演示：模拟'+esc(ex.short)+'已开方（流转至待购药）</button>';
+    }
+
+    else if (s.kind === 'reason') {
+      title = '更新未复诊顾虑标签（自动匹配破冰文案）';
+      body = OBJECTIONS.map(o => (
+        '<button class="choice '+(p.reason===o.key?'selected':'')+'" data-act="set-reason" data-id="'+p.id+'" data-val="'+o.key+'">' +
+          '<div><b>'+esc(o.key)+'</b><p class="muted" style="font-size:12px;margin-top:2px">'+esc(o.short)+'</p></div>' +
+          (p.reason===o.key ? icon('check','red') : '') +
+        '</button>'
+      )).join('');
+    }
+
+    /* 粘微信回复（文字粘贴 + 微信截图上传识别 + 新增「微信求转方」识别流转） */
+    else if (s.kind === 'paste') {
+      tall = true;
+      title = '粘微信回复 · AI识别与状态流转';
+      const imgs = s.images || [];
+      const pillCls = (s.kindKey === 'good') ? 'good' : (s.kindKey === 'booked_online' || s.kindKey === 'booked_clinic' || s.kindKey === 'wx_transfer_req') ? 'booked' : '';
+      const stageName = (p.queue === 'day3') ? '用药回访-超时未回' : (p.inviteState === 'invited' ? '邀约复诊-已邀约(48h内)' : '邀约复诊-未复诊(48h后)');
+      body = '<div style="font-size:12px;color:#6f675c;margin-bottom:8px;line-height:1.5">当前环节：<b style="color:#222">'+stageName+'</b>（'+esc(p.name)+firstOrderTag(p)+'）。粘贴患者微信文字或上传聊天截图，由AI识别达标并自动流转状态：</div>' +
+        '<div class="sample-sec">' +
+          '<small class="muted">快捷演示（一键载入仿真微信截图或口语文本）：</small>' +
+          '<div class="sample-chips">' +
+            '<button class="s-chip img-chip" data-act="paste-img-sample" data-val="good">'+icon('img')+'截图：平稳好转</button>' +
+            '<button class="s-chip img-chip" data-act="paste-img-sample" data-val="wx_transfer">'+icon('img')+'截图：求微信转方</button>' +
+            '<button class="s-chip img-chip" data-act="paste-img-sample" data-val="booked">'+icon('img')+'截图：已挂复诊号</button>' +
+            '<button class="s-chip img-chip" data-act="paste-img-sample" data-val="risk">'+icon('img')+'截图：用药不适</button>' +
+            '<button class="s-chip" data-act="paste-sample" data-val="0">文字：费用顾虑</button>' +
+            '<button class="s-chip" data-act="paste-sample" data-val="1">文字：时间冲突</button>' +
+            '<button class="s-chip" data-act="paste-sample" data-val="2">文字：疗效不满</button>' +
+          '</div>' +
+        '</div>' +
+        '<textarea id="paste-box" class="textarea" style="min-height:74px" placeholder="粘贴患者微信多行口语文字（也可直接下方上传微信聊天截图识别）...">'+esc(s.text||'')+'</textarea>' +
+        '<div class="up-zone">' +
+          '<div class="up-bar">' +
+            '<div><b style="font-size:12.5px;color:#333">上传微信聊天截图识别</b><p class="muted" style="font-size:11px;margin-top:2px">支持上传 1~3 张患者微信回复截图（JPG/PNG）</p></div>' +
+            '<button class="up-trig" data-act="trigger-wx-upload">'+icon('cam')+'<span>上传图片</span></button>' +
+            '<input id="wx-img-input" type="file" accept="image/*" multiple hidden>' +
+          '</div>' +
+          (imgs.length ? (
+            '<div class="thumb-list">' +
+              imgs.map((im, idx) => (
+                '<div class="thumb-item">' +
+                  '<img src="'+esc(im.dataUrl)+'" alt="'+esc(im.name||'微信截图')+'" data-act="zoom-img" data-val="'+esc(im.dataUrl)+'">' +
+                  '<button class="thumb-del" data-act="remove-wx-img" data-val="'+idx+'" aria-label="删除截图">×</button>' +
+                '</div>'
+              )).join('') +
+            '</div>'
+          ) : '') +
+        '</div>' +
+        (s.reply ? (
+          '<div class="ai-res-card">' +
+            '<div class="row spread" style="margin-bottom:6px">' +
+              '<span style="font-size:12px;color:#666;font-weight:600">AI识别结果</span>' +
+              '<span class="ai-res-pill '+pillCls+'">'+icon('spark')+' '+esc(s.tag)+'</span>' +
+            '</div>' +
+            (s.ocrPreview ? '<div style="font-size:11.5px;color:#6a645b;background:#faf8f4;padding:6px 9px;border-radius:6px;margin-bottom:7px">截图识别内容：“'+esc(s.ocrPreview)+'”</div>' : '') +
+            '<div style="font-size:11.5px;color:var(--blue);font-weight:600;margin-bottom:7px">目标流转：'+esc(s.flowDesc||'')+'</div>' +
+            '<p class="muted" style="font-size:11.5px;margin-bottom:5px">建议顺手回复纯文本预览：</p>' +
+            '<div class="plainbox" style="font-size:12.3px">'+esc(s.reply)+'</div>' +
+          '</div>'
+        ) : '');
+      foot = s.reply
+        ? '<button class="btn" data-act="apply-paste" data-id="'+p.id+'">确认更新状态，并复制回复文字</button>' +
+          '<button class="btn secondary" data-act="parse-paste" data-id="'+p.id+'">重新AI识别意向</button>'
+        : '<button class="btn" data-act="parse-paste" data-id="'+p.id+'">AI识别意向</button>';
+    }
+
+    else if (s.kind === 'quick-reply') {
+      title = '随访室快捷话术';
+      body = [
+        '请放心，服药后排便略增且无腹痛属正常祛湿反应，请勿擅自停药，按时服完本疗程。',
+        '主任已通过【微信转方】为您开好本次处方，请点开微信转方卡片完成支付，药房今日顺丰寄出。',
+        '下次复诊可为您备注「饮片自煎」省去代煎费，您可在小程序挂号或直接在微信找我请主任转方。'
+      ].map(tx => '<button class="choice" data-act="fill-quick" data-val="'+esc(tx)+'" style="font-size:13px;line-height:1.5">'+esc(tx)+'</button>').join('');
+    }
+  }
+
+  const zoomHtml = ui.zoomImgUrl
+    ? '<div class="img-zoom-mask" data-act="close-zoom"><img src="'+esc(ui.zoomImgUrl)+'" alt="微信截图大图预览"><small style="color:#fff;margin-top:10px">点击任意处关闭预览</small></div>'
+    : '';
+  if (!s) { el.innerHTML = zoomHtml; return; }
+  el.innerHTML = '<div class="overlay"><section class="sheet '+(tall?'tall':'')+'" role="dialog" aria-modal="true">' +
+    '<header class="sheethead"><h3>'+esc(title)+'</h3><button class="iconbtn" data-act="close-sheet">'+icon('close')+'</button></header>' +
+    '<div class="sheetbody">'+body+'</div>' +
+    (foot ? '<footer class="sheetfoot">'+foot+'</footer>' : '') +
+  '</section></div>' + zoomHtml;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if (ui.subPage === 'ai-hub') app.innerHTML = renderAiHub();
+  else if (ui.subPage === 'chat') app.innerHTML = renderChatPage();
+  else if (ui.subPage === 'legacy-unpaid' || ui.subPage === 'legacy-revisit') app.innerHTML = renderLegacySubpage();
+  else if (ui.subPage === 'sys-settings') app.innerHTML = renderSysSettings();
+  else if (ui.subPage === 'ai-settings') app.innerHTML = renderAiSettings();
+  else if (ui.mainTab === 'workbench') app.innerHTML = renderWorkbench();
+  else if (ui.mainTab === 'inbox') app.innerHTML = renderMyConsult();
+  else app.innerHTML = renderMinePage();
+
+  renderModal();
+}
+
+function syncTextareas(){
+  document.querySelectorAll('.invite-draft').forEach(ta => { ui.draftTexts[ta.dataset.id] = ta.value; });
+  document.querySelectorAll('.pay-draft').forEach(ta => { ui.draftTexts['pay_'+ta.dataset.id] = ta.value; });
+  document.querySelectorAll('.edu-draft').forEach(ta => { ui.draftTexts['edu_'+ta.dataset.id] = ta.value; });
+}
+
+function resolveBatchTargets(){
+  const valid = getQueueItems(ui.queue).filter(canCheck).map(p => p.id);
+  let targets = ui.selected.filter(id => valid.includes(id));
+  if (!targets.length && valid.length) {
+    targets = [...valid];
+    ui.selected = [...valid];
+  }
+  return targets;
+}
+
+function handle(act, el){
+  const val = el?.dataset?.val;
+  const id = el?.dataset?.id;
+  const key = el?.dataset?.key;
+  const top = ui.sheets[ui.sheets.length - 1];
+
+  switch (act) {
+    case 'nav':
+      if (val === 'stub') { toast('本原型重点演示「工作台」、「咨询」与「我的」三大核心模块'); break; }
+      ui.mainTab = val; ui.subPage = null; ui.sheets = [];
+      render(); break;
+
+    case 'open-switch-doc':
+      ui.sheets.push({kind:'switch-doc'}); renderModal(); break;
+    case 'set-current-doc':
+      db.currentDocId = val; ui.sheets = []; render();
+      toast('已切换至 '+db.experts[val].name+'医生的工作台（AI患者管理仍跨全量负责专家）');
+      break;
+
+    case 'enter-ai':
+      ui.subPage = 'ai-hub';
+      ui.queue = val || 'deal';
+      if (ui.queue === 'deal') ui.dealFilter = 'unpaid';
+      if (ui.queue === 'edu') ui.eduFilter = 'pending';
+      if (ui.queue === 'day3') ui.day3Filter = 'need';
+      if (ui.queue === 'invite') ui.inviteFilter = 'overdue'; // 默认停在需破冰的未复诊(48h后)
+      if (ui.queue === 'revisited') ui.revisitFilter = 'all';
+      setDefaultSelection();
+      render(); break;
+
+    case 'back-workbench':
+      ui.subPage = null; ui.mainTab = 'workbench'; render(); break;
+
+    case 'open-legacy':
+      ui.subPage = val; render(); break;
+    case 'close-legacy':
+      ui.subPage = null; ui.mainTab = 'inbox'; render(); break;
+    case 'legacy-toast':
+      toast('《我的咨询-'+val+'》仅展示'+db.experts[db.currentDocId].name+'医生的48h付费问诊单，与独立《诊后随访室》物理隔离');
+      break;
+    case 'fv-toast':
+      toast('该患者处于《我的咨询》48h付费图文诊室，开方后处方快照将自动同步至《AI患者管理-诊后随访室》');
+      break;
+    case 'legacy-remind':
+      toast('原版单医生模板提醒已发送'); break;
+
+    case 'toggle-search':
+      ui.searchOpen = !ui.searchOpen;
+      if (!ui.searchOpen) ui.search = '';
+      render();
+      if (ui.searchOpen) document.getElementById('search-input')?.focus();
+      break;
+    case 'clear-search':
+      ui.search = ''; render(); break;
+
+    case 'queue':
+      ui.queue = val;
+      if (val === 'deal') ui.dealFilter = 'unpaid';
+      if (val === 'edu') ui.eduFilter = 'pending';
+      if (val === 'day3') ui.day3Filter = 'need';
+      if (val === 'invite') ui.inviteFilter = 'overdue'; // 切入邀约复诊默认停在需破冰的未复诊(48h后)
+      if (val === 'revisited') ui.revisitFilter = 'all';
+      setDefaultSelection();
+      render(); break;
+
+    case 'deal-filter':
+      ui.dealFilter = val; setDefaultSelection(); render(); break;
+    case 'edu-filter':
+      ui.eduFilter = val; setDefaultSelection(); render(); break;
+    case 'day3-filter':
+      ui.day3Filter = val; render(); break;
+    case 'invite-filter':
+      ui.inviteFilter = val; setDefaultSelection(); render(); break;
+    case 'revisit-filter':
+      ui.revisitFilter = val; render(); break;
+
+    case 'pick-expert':
+      ui.sheets.push({kind:'pick-expert'}); renderModal(); break;
+    case 'choose-exp':
+      db.expertFilter = val; ui.sheets = []; setDefaultSelection(); render(); break;
+
+    case 'toggle-sel': {
+      const p = db.patients.find(x => x.id === id);
+      if (!p) break;
+      if (!canCheck(p)) {
+        toast('该患者标记「疗效不满」，系统已自动锁止禁入批量群发');
+        break;
+      }
+      if (ui.selected.includes(id)) ui.selected = ui.selected.filter(x => x !== id);
+      else ui.selected.push(id);
+      render(); break;
+    }
+    case 'toggle-all': {
+      const ids = getQueueItems(ui.queue).filter(canCheck).map(p => p.id);
+      const allOn = ids.length > 0 && ids.every(x => ui.selected.includes(x));
+      ui.selected = allOn ? [] : [...ids];
+      render(); break;
+    }
+
+    /* 双房间物理隔离路由 */
+    case 'open-chat-hub':
+      ui.prevPage = 'ai-hub'; ui.roomMode = 'followup'; ui.patientId = id; ui.subPage = 'chat'; ui.sheets = []; render(); break;
+    case 'open-chat-consult':
+      ui.prevPage = 'consult'; ui.roomMode = 'consult48h'; ui.patientId = id; ui.subPage = 'chat'; ui.sheets = []; render(); break;
+    case 'switch-to-followup':
+      ui.roomMode = 'followup'; ui.sheets = []; render();
+      toast('已切换至独立长效《诊后随访室》（不受48h问诊关单限制）');
+      break;
+    case 'switch-to-consult48h':
+      ui.roomMode = 'consult48h'; ui.sheets = []; render();
+      toast('已切换查看《我的咨询》原48h付费图文问诊室');
+      break;
+    case 'open-rx-snapshot':
+      ui.sheets.push({kind:'rx-snapshot', patientId:ui.patientId}); renderModal(); break;
+    case 'open-history-consult':
+      ui.sheets.push({kind:'history-consult', patientId:ui.patientId}); renderModal(); break;
+    case 'sim-free-ask': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      p.messages.push({divider:'演示：患者在非问诊期发起免费求诊调方诉求'});
+      p.messages.push({by:'patient', time:nowTime(), text:'主任在吗？上次药喝完了，能不能直接在这个随访号里免费帮我看下舌头重新开个方？'});
+      p.messages.push({by:'ai', time:nowTime(), text:'您好，本《诊后随访室》专用于服药宣教与疗程随访哦~ 如需'+ex.short+'重新辨证调方，请点击下方复诊通道挂号（开启专属48h问诊室），或在微信联系医助办理转方续药：'});
+      p.messages.push({by:'ai', regCard:true, time:nowTime()});
+      render();
+      const sc = document.getElementById('chat-scroll');
+      if (sc) sc.scrollTop = 99999;
+      toast('防白嫖拦截已生效：AI自动温和引导付费挂号或联系医助微信转方');
+      break;
+    }
+
+    case 'back-from-chat':
+      if (ui.prevPage === 'ai-hub' && db.aiMasterOn) ui.subPage = 'ai-hub';
+      else { ui.subPage = null; ui.mainTab = 'inbox'; }
+      render(); break;
+    case 'close-sheet':
+      ui.sheets = []; renderModal(); break;
+
+    /* ==================== 患者宣教（兼容挂号购药 + 微信转方购药） ==================== */
+    case 'single-edu':
+      ui.sheetIds = [id];
+      ui.sheets.push({kind:'batch-edu'}); renderModal(); break;
+    case 'open-batch-edu': {
+      const targets = resolveBatchTargets();
+      if (!targets.length) { toast('当前无待确认的购药后宣教'); break; }
+      ui.sheetIds = targets;
+      ui.sheets.push({kind:'batch-edu'}); renderModal(); break;
+    }
+    case 'send-app-edu': {
+      syncTextareas();
+      const list = db.patients.filter(x => ui.sheetIds.includes(x.id));
+      list.forEach(p => {
+        const ed = p.eduData || {usage:'按医嘱温服', taboo:'忌生冷辛辣油腻', lifestyle:'规律作息，适度散步与食疗'};
+        p.messages.push({
+          by:'doc', eduCard:true, autoSent:false, moment:'购药后', time:nowTime(),
+          usage:ed.usage, taboo:ed.taboo, lifestyle:ed.lifestyle
+        });
+        p.queue = 'edu';
+        p.eduState = 'sent';
+        p.eduMoment = '购药后';
+        p.prefix = '[购药后·已确认发送]';
+        p.timeLabel = '已确认·收药自动发';
+        p.summary = '已在随访室确认发送购药宣教；顺丰签收时AI将自动发送收药宣教';
+      });
+      ui.selected = ui.selected.filter(x => !ui.sheetIds.includes(x));
+      if (!ui.selected.length) setDefaultSelection();
+      ui.sheets = []; render();
+      toast('已在《诊后随访室》下发 '+list.length+' 人购药宣教！收药时AI将自动发送');
+      break;
+    }
+    case 'sim-pkg-received': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ed = p.eduData || {usage:'收到药后请按医嘱温服', taboo:'忌生冷辛辣', lifestyle:'适度运动与食疗'};
+      p.eduMoment = '收到药';
+      p.prefix = '[收到药·AI已自动发]';
+      p.timeLabel = '顺丰签收·AI自动发';
+      p.summary = '顺丰刚签收 · 因购药时宣教已确认，AI已在随访室自动下发收药宣教';
+      p.messages.push({divider:'顺丰物流签收触发 · 独立随访室AI自动发送收药宣教'});
+      p.messages.push({
+        by:'ai', eduCard:true, autoSent:true, moment:'收到药', time:nowTime(),
+        usage:ed.usage, taboo:ed.taboo, lifestyle:ed.lifestyle
+      });
+      render();
+      toast('顺丰签收触发：AI已在《诊后随访室》自动发送收药宣教！');
+      break;
+    }
+    case 'start-edu-relay':
+      syncTextareas();
+      ui.relayList = [...ui.sheetIds]; ui.relayIdx = 0;
+      ui.sheets.push({kind:'relay', mode:'edu'}); renderModal(); break;
+    case 'copy-edu-one': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      copyText(genEduScript(p), '宣教文字已复制，可去微信粘贴发给患者');
+      break;
+    }
+
+    /* ==================== 邀约复诊：超48h破冰 & 双复诊路径转化模拟 ==================== */
+    case 'single-invite': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      ui.sheetIds = [p.id];
+      ui.sheets.push({kind:'batch-invite'});
+      renderModal(); break;
+    }
+    case 'open-batch-invite': {
+      const targets = resolveBatchTargets();
+      if (!targets.length) { toast('当前无可批量破冰的未复诊患者'); break; }
+      ui.sheetIds = targets;
+      ui.sheets.push({kind:'batch-invite'});
+      renderModal(); break;
+    }
+    case 'send-app-invite': {
+      syncTextareas();
+      const list = db.patients.filter(x => ui.sheetIds.includes(x.id));
+      list.forEach(p => {
+        const txt = ui.draftTexts[p.id] || genInviteScript(p);
+        p.messages.push({divider:'超48h未复诊 · 医助随访室破冰提醒 + 复诊通道卡'});
+        p.messages.push({by:'doc', sender:db.experts[p.expert].short+'医助', time:nowTime(), text:txt});
+        p.messages.push({by:'doc', regCard:true, time:nowTime()});
+        p.timeLabel = '刚发破冰+通道卡';
+        p.prefix = '[已发破冰+通道卡]';
+      });
+      ui.selected = ui.selected.filter(x => !ui.sheetIds.includes(x));
+      if (!ui.selected.length) setDefaultSelection();
+      ui.sheets = []; render();
+      toast('已在《诊后随访室》推送破冰提醒及复诊挂号通道卡（'+list.length+'人）');
+      break;
+    }
+    case 'start-relay':
+      syncTextareas();
+      ui.relayList = [...ui.sheetIds]; ui.relayIdx = 0;
+      ui.sheets.push({kind:'relay', mode:'invite'}); renderModal(); break;
+
+    /* 打开双复诊路径模拟抽屉 */
+    case 'open-sim-revisit':
+      ui.sheets.push({kind:'sim-revisit', patientId:id||ui.patientId});
+      renderModal(); break;
+
+    /* 路径①：患者购买图文/视频挂号复诊 -> 挂号即入【已复诊-线上挂号】+【待成单-待开方】 */
+    case 'sim-book-online': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      p.isFirstOrder = false; // 完成首单进入第二单，移除首单标
+      p.rxSource = 'online';
+      p.consult48hState = '进行中（刚挂复诊号，48h内活跃）';
+      p.consult48hNote = '患者刚通过复诊通道购买' + ex.short + '线上图文问诊挂号，开启新一轮48h付费问诊室。';
+      p.queue = 'deal';
+      p.dealState = 'unprescribed';
+      p.alsoRevisited = true;
+      p.revisitChannel = 'online';
+      p.lastSyndrome = p.lastSyndrome || p.dx;
+      p.hasChatContext = false;
+      p.thisSituation = '待补充';
+      p.timeLabel = '刚挂线上复诊号';
+      p.prefix = '';
+      p.summary = '已购买'+ex.short+'线上图文复诊挂号（已计入已复诊），等待专家开方';
+      p.messages.push({divider:'患者购买图文问诊挂号 · 已计入【已复诊-线上挂号】'});
+      ui.sheets = [];
+      ui.queue = 'revisited';
+      ui.revisitFilter = 'online';
+      setDefaultSelection();
+      render();
+      toast(p.name+' 已完成线上复诊挂号！计入「已复诊-线上挂号」并同步进入「待成单-待开方」');
+      break;
+    }
+
+    /* 路径②-A：医生开具「微信转方」（待患者购药）-> 跳过待开方，立刻移出邀约复诊进入【待成单-待购药(微信转方)】 */
+    case 'sim-wx-transfer-unpaid': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      p.rxSource = 'wx_transfer';
+      p.isRevisitTransferOrder = true;
+      p.consult48hState = '无48h图文问诊单（医生微信转方待付）';
+      p.consult48hNote = '患者微信找医务/医生续方，' + ex.short + '已开具微信转方单转发给患者微信待付款（付款后即计入已复诊-微信转方）。';
+      p.queue = 'deal';
+      p.dealState = 'unpaid';
+      p.rxTime = '今日 ' + nowTime() + ' 微信转方';
+      p.timeLabel = '刚微信转方';
+      p.rxDetail = (p.oldRx || '定制中药方') + '（微信转方7剂，总价226.0元）';
+      p.prefix = '[微信转方·待购药]';
+      p.summary = ex.short + '已开微信转方单（已移出邀约池防重发；患者购药后即计入已复诊）';
+      p.messages.push({divider:'医生开具【微信转方】· 自动同步处方快照至随访室'});
+      p.messages.push({by:'doc', sender:'系统同步处方快照', rxCard:true, time:nowTime(), text:'处方快照（微信转方）：'+p.rxDetail});
+      ui.sheets = [];
+      ui.queue = 'deal';
+      ui.dealFilter = 'unpaid';
+      setDefaultSelection();
+      render();
+      toast('已开出微信转方单！患者已从「邀约复诊」移入「待成单-待购药」（付款后即计入已复诊）');
+      break;
+    }
+
+    /* 路径②-B：医生「微信转方」且患者完成购药 -> 一步计入【已复诊-微信转方】+ 复诊购药率+1 + 进入【患者宣教-待发宣教】 */
+    case 'sim-wx-transfer-paid': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      p.isFirstOrder = false; // 完成二诊购药，属第二单，移除首单标
+      p.rxSource = 'wx_transfer';
+      p.consult48hState = '无48h图文问诊单（微信转方已购药复诊）';
+      p.consult48hNote = '患者通过' + ex.short + '微信转方完成二诊购药支付，已计入《已复诊-微信转方》并进入新一轮宣教回访。';
+      p.alsoRevisited = true;
+      p.revisitChannel = 'wx_transfer';
+      p.dealState = 'paid';
+      p.paidRecent = true;
+      p.queue = 'edu';
+      p.eduState = 'pending';
+      p.eduMoment = '购药后';
+      p.rxTime = '今日 ' + nowTime() + ' 转方支付';
+      p.rxDetail = (p.oldRx || '定制中药调理方') + '（微信转方7剂，总价226.0元）';
+      p.timeLabel = '转方购药·待确认';
+      p.prefix = '[微信转方·待确认]';
+      p.summary = '微信转方刚完成购药（已计入已复诊）· 待确认宣教文案';
+      p.messages.push({divider:'医生微信转方且患者已购药 · 计入【已复诊-微信转方】'});
+      p.messages.push({by:'doc', sender:'系统同步处方快照', rxCard:true, time:nowTime(), text:'二诊处方快照（微信转方）：'+p.rxDetail});
+      db.paidAdded[p.expert] = (db.paidAdded[p.expert] || 0) + 1;
+      const kpi = calcKpi();
+      ui.sheets = [];
+      ui.queue = 'revisited';
+      ui.revisitFilter = 'wx_transfer';
+      setDefaultSelection();
+      render();
+      toast('微信转方购药成单+1（复诊购药率 '+kpi.rate+'%）！已计入「已复诊-微信转方」并进入「患者宣教」');
+      break;
+    }
+
+    /* 补充场景：患者预约线下门诊挂号复诊 */
+    case 'sim-book-clinic': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      p.isFirstOrder = false;
+      p.queue = 'revisited';
+      p.alsoRevisited = true;
+      p.revisitChannel = 'clinic';
+      ui.sheets = [];
+      ui.queue = 'revisited';
+      ui.revisitFilter = 'clinic';
+      setDefaultSelection();
+      render();
+      toast(p.name+' 已预约线下门诊！已归入「已复诊-线下门诊」');
+      break;
+    }
+
+    /* ==================== 待成单：催购药 & 催专家开方 ==================== */
+    case 'single-pay':
+      ui.sheetIds = [id];
+      ui.sheets.push({kind:'batch-pay'}); renderModal(); break;
+    case 'open-batch-pay': {
+      const targets = resolveBatchTargets();
+      if (!targets.length) { toast('当前无待购药患者'); break; }
+      ui.sheetIds = targets;
+      ui.sheets.push({kind:'batch-pay'}); renderModal(); break;
+    }
+    case 'send-app-pay': {
+      syncTextareas();
+      const list = db.patients.filter(x => ui.sheetIds.includes(x.id) && x.dealState === 'unpaid');
+      list.forEach(p => {
+        p.messages.push({by:'doc', sender:db.experts[p.expert].short+'医助', time:nowTime(), text:ui.draftTexts['pay_'+p.id] || genPayScript(p)});
+        p.timeLabel = '刚催购药';
+      });
+      ui.sheets = []; render();
+      toast('已在《诊后随访室》向 '+list.length+' 位待购药患者再次下发提醒');
+      break;
+    }
+    case 'start-pay-relay':
+      syncTextareas();
+      ui.relayList = db.patients.filter(x => ui.sheetIds.includes(x.id) && x.dealState === 'unpaid').map(x => x.id);
+      ui.relayIdx = 0;
+      ui.sheets.push({kind:'relay', mode:'pay'}); renderModal(); break;
+
+    case 'relay-next': {
+      const curId = ui.relayList[ui.relayIdx];
+      const p = db.patients.find(x => x.id === curId);
+      if (p) {
+        const txt = val === 'pay' ? (ui.draftTexts['pay_'+p.id] || genPayScript(p))
+                  : val === 'edu' ? (ui.draftTexts['edu_'+p.id] || genEduScript(p))
+                  : (ui.draftTexts[p.id] || genInviteScript(p));
+        copyText(txt);
+        p.messages.push({by:'doc', sender:'医助(已复制去微信)', time:nowTime(), text:txt});
+        if (val === 'invite') {
+          p.prefix = '[微信已发破冰]';
+          p.timeLabel = '刚微信触达';
+        } else if (val === 'edu') {
+          p.eduState = 'sent';
+          p.prefix = '[购药后·微信已确认]';
+          p.timeLabel = '已确认·收药自动发';
+          p.summary = '已确认并复制购药宣教发微信；顺丰签收后AI将在随访室自动发收药宣教';
+        }
+      }
+      if (ui.relayIdx < ui.relayList.length - 1) {
+        ui.relayIdx++; renderModal();
+        toast('已复制 '+p.name+' 文字，自动切至下一位');
+      } else {
+        ui.selected = ui.selected.filter(x => !ui.relayList.includes(x));
+        if (!ui.selected.length) setDefaultSelection();
+        ui.sheets = []; render();
+        toast('全部 '+ui.relayList.length+' 位纯文本已复制完毕');
+      }
+      break;
+    }
+
+    case 'single-rx': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      ui.sheetIds = [p.id];
+      ui.batchExp = p.expert;
+      ui.sheets.push({kind:'batch-rx'}); renderModal(); break;
+    }
+    case 'open-batch-rx': {
+      const targets = resolveBatchTargets();
+      if (!targets.length) { toast('当前无待开方患者'); break; }
+      ui.sheetIds = targets;
+      ui.batchExp = db.patients.find(x => targets.includes(x.id))?.expert || 'ruan';
+      ui.sheets.push({kind:'batch-rx'}); renderModal(); break;
+    }
+    case 'switch-batch-exp':
+      ui.batchExp = val; renderModal(); break;
+    case 'copy-batch-rx': {
+      const txt = document.getElementById('urge-doc-text')?.value || '';
+      db.patients.filter(x => ui.sheetIds.includes(x.id) && x.expert === ui.batchExp).forEach(p => {
+        p.urged = true; p.prefix = '[已催开方]';
+      });
+      copyText(txt, '已复制「'+db.experts[ui.batchExp].short+'」催方文案（连同上次药材克数图发专家微信）');
+      render(); break;
+    }
+    case 'sim-batch-prescribe': {
+      const group = db.patients.filter(x => ui.sheetIds.includes(x.id) && x.expert === ui.batchExp && x.dealState === 'unprescribed');
+      const ex = db.experts[ui.batchExp];
+      group.forEach(p => {
+        p.dealState = 'unpaid';
+        p.rxSource = 'online';
+        p.rxTime = '今日 ' + nowTime();
+        p.timeLabel = '刚开方';
+        p.rxDetail = (p.oldRx || '定制中药方') + '（加减方，7剂）';
+        p.prefix = '[刚开方·待购药]';
+        p.summary = ex.short + '已开出处方（已同步快照至随访室），满'+ex.payHours+'h未买AI自动催付';
+        p.messages.push({by:'doc', sender:'系统同步处方快照', rxCard:true, time:nowTime(), text:'处方快照（线上问诊）：'+p.rxDetail});
+      });
+      ui.sheets = [];
+      ui.dealFilter = 'unpaid';
+      setDefaultSelection();
+      render();
+      toast(ex.short+'已完成开方！处方快照已同步至随访室，流转入「待成单-待购药」');
+      break;
+    }
+
+    case 'copy-pay': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      copyText(genPayScript(p), '催购药文字已复制，可去微信提醒患者付款');
+      break;
+    }
+    /* 模拟患者已购药：若为微信转方二诊单（非首单或复诊转方），付款即刻计入【已复诊-微信转方】！并统一进入【患者宣教-待发宣教】 */
+    case 'sim-paid': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      if (p.dealState === 'paid') { toast('该患者已完成购药'); break; }
+      const isWxRevisit = (p.rxSource === 'wx_transfer') && (!p.isFirstOrder || p.isRevisitTransferOrder);
+      if (isWxRevisit) {
+        p.isFirstOrder = false;
+        p.alsoRevisited = true;
+        p.revisitChannel = 'wx_transfer';
+      }
+      p.dealState = 'paid';
+      p.paidRecent = true;
+      p.queue = 'edu';
+      p.eduState = 'pending';
+      p.eduMoment = '购药后';
+      p.rxTime = '今日 ' + nowTime() + ' 支付';
+      p.timeLabel = (p.rxSource === 'wx_transfer' ? '转方购药' : '刚购药') + '·待确认';
+      p.prefix = p.rxSource === 'wx_transfer' ? '[微信转方·待确认]' : '[购药后·待确认]';
+      p.summary = (isWxRevisit ? '微信转方已购药（已同步计入已复诊）· ' : '刚完成购药 · ') + '需确认宣教文案（确认后收药AI自动发）';
+      p.messages.push({divider:'患者已完成处方支付' + (isWxRevisit ? ' · 同步计入【已复诊-微信转方】' : '')});
+      if (!p.isFirstOrder) {
+        db.paidAdded[p.expert] = (db.paidAdded[p.expert] || 0) + 1;
+      }
+      const kpi = calcKpi();
+      render();
+      toast(isWxRevisit
+        ? ('微信转方购药成单+1（复诊购药率 '+kpi.rate+'%）！已计入「已复诊-微信转方」并进入「患者宣教」')
+        : ('处方支付成功！已进入「患者宣教-待发宣教」'));
+      break;
+    }
+    case 'sim-prescribe': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      p.queue = 'deal';
+      p.dealState = 'unpaid';
+      p.rxTime = '今日 ' + nowTime();
+      p.timeLabel = '刚开方';
+      p.rxDetail = (p.oldRx || '定制中药调理方') + '（7剂）';
+      p.prefix = '[待购药]';
+      p.summary = ex.short + '刚开出处方，满'+ex.payHours+'h未买AI将在随访室自动提醒购药';
+      p.messages.push({by:'doc', sender:'系统同步处方快照', rxCard:true, time:nowTime(), text:'处方快照：'+p.rxDetail});
+      render();
+      toast('处方已开出并同步至《诊后随访室》！满'+ex.payHours+'小时未买AI将主动催付');
+      break;
+    }
+    case 'copy-day3': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      const txt = p.name + '家长/您好，我是固生堂'+ex.short+'医助杨婉莹。服药满'+ex.day3Offset+'天了，想问问目前症状有好转吗？喝药顺不顺畅？直接微信回我就行~';
+      copyText(txt, '回访文字已复制，可去微信粘贴补问');
+      break;
+    }
+    case 'resolve-day3': {
+      const p = db.patients.find(x => x.id === id) || curP();
+      if (p.day3Type === 'doubt') {
+        p.manualWindowOpen = true;
+        p.messages.push({by:'doc', sender:db.experts[p.expert].short+'医助', time:nowTime(), text:'宋先生请放心，祛湿方服后排便增至每日两次且无腹痛属于正常通腑排湿反应，切勿擅自停药，请继续按时服完本疗程。'});
+        p.day3State = 'auto';
+        p.prefix = '[已安抚防断药]';
+        render();
+        toast('已在随访室发送防断药安抚，保住本轮疗程');
+      } else {
+        const ex = db.experts[p.expert];
+        copyText('【用药不适请示】'+ex.short+'您好，患者'+p.name+'（'+p.dx+'）服药第3天反馈心慌伴胃隐痛，AI已提示暂停服药并熔断自动复诊催约，请示您如何调整？', '异常摘要已复制，可去微信发给'+ex.short+'确认');
+      }
+      break;
+    }
+
+    case 'open-reason':
+      ui.sheets.push({kind:'reason', patientId:id}); renderModal(); break;
+    case 'set-reason': {
+      const p = db.patients.find(x => x.id === id);
+      if (p) {
+        p.reason = val;
+        p.blocked = (val === '疗效不满');
+        const o = OBJECTIONS.find(x => x.key === val);
+        p.prefix = val === '疗效不满' ? '[疗效不满·禁群发]' : '['+val+']';
+        p.summary = o ? o.short : val;
+        delete ui.draftTexts[p.id];
+        if (p.blocked) ui.selected = ui.selected.filter(x => x !== p.id);
+      }
+      ui.sheets = []; render();
+      toast('已更新标签为「'+val+'」并同步刷新微信破冰文案');
+      break;
+    }
+
+    /* ==================== 粘微信回复（文字粘贴 + 图片识别 + 适配5阶段&微信转方流转） ==================== */
+    case 'open-paste':
+      ui.sheets.push({kind:'paste', patientId:id||ui.patientId, text:'', images:[], tag:'', flowDesc:'', ocrPreview:'', reply:'', kindKey:''});
+      renderModal(); break;
+    case 'zoom-img':
+      ui.zoomImgUrl = val || ''; renderModal(); break;
+    case 'close-zoom':
+      ui.zoomImgUrl = ''; renderModal(); break;
+    case 'trigger-wx-upload': {
+      const inp = document.getElementById('wx-img-input');
+      if (inp) { inp.value = ''; inp.click(); }
+      break;
+    }
+    case 'remove-wx-img': {
+      if (top && top.kind === 'paste') {
+        top.images = (top.images || []).filter((_, idx) => idx !== Number(val));
+        top.reply = ''; top.ocrPreview = '';
+        renderModal();
+      }
+      break;
+    }
+    case 'paste-img-sample': {
+      if (!top || top.kind !== 'paste') break;
+      const p = db.patients.find(x => x.id === (top.patientId || ui.patientId)) || curP();
+      const ex = db.experts[p.expert];
+      let ask = ex.short + '团队医助跟进：请问这几天服药后感觉怎么样？';
+      let rep = '吃主任的药这几天好多了，睡眠和精神都改善了，没有任何不舒服！';
+      if (val === 'wx_transfer') {
+        ask = ex.short + '团队医助跟进：药应该快喝完了，需要帮您安排复诊吗？';
+        rep = '医助你好，上次7副喝完好多了，我不太会弄挂号，麻烦请' + ex.short + '直接微信转方再开7副吧！';
+      } else if (val === 'booked') {
+        ask = ex.short + '近期排班：' + ex.slots + '，药快喝完记得预约复诊哦~';
+        rep = '好的医助，我刚已经在固生堂小程序挂好' + ex.short + '的线上复诊号啦！';
+      } else if (val === 'risk') {
+        ask = '您好，服药满' + ex.day3Offset + '天了，目前症状有好转吗？肠胃顺不顺畅？';
+        rep = '医助你好，昨晚喝完药胃里有点隐隐作痛还反酸，今天早上没敢继续喝…';
+      }
+      const url = buildWxScreenshotSvg(p.name, ask, rep, '今天 ' + nowTime());
+      top.images = [{name:'微信截图_'+p.name+'.png', dataUrl:url, ocrText:rep}];
+      top.text = '';
+      top.reply = '';
+      top.ocrPreview = '';
+      renderModal();
+      toast('已载入仿真微信聊天截图，请点击底部「AI识别意向」');
+      break;
+    }
+    case 'paste-sample': {
+      const arr = [
+        '药喝着有效，就是代煎加快递费有点贵，我自己在家熬行不行？',
+        '效果挺好的，但这周出差太忙实在没空跑门店排队，等下周再看吧。',
+        '喝了好几天感觉还是老样子，没啥明显效果，先不复诊了。'
+      ];
+      if (top && top.kind === 'paste') {
+        top.text = arr[Number(val)] || '';
+        top.images = [];
+        top.reply = '';
+        top.ocrPreview = '';
+        renderModal();
+      }
+      break;
+    }
+    case 'parse-paste': {
+      if (!top || top.kind !== 'paste') break;
+      const boxVal = document.getElementById('paste-box')?.value.trim() || '';
+      top.text = boxVal;
+      const imgs = top.images || [];
+      if (!boxVal && !imgs.length) {
+        toast('请粘贴患者微信文字，或上传微信聊天截图');
+        break;
+      }
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      const ocrJoined = imgs.map(im => im.ocrText || '').filter(Boolean).join('；');
+      top.ocrPreview = imgs.length ? (ocrJoined || ('识别到'+p.name+'微信截图回复：服药后整体平稳好转，询问后续复诊安排')) : '';
+      const combined = (boxVal + ' ' + top.ocrPreview).trim();
+      const isDecoct = /代煎/.test(p.oldRx || p.rxDetail || '代煎');
+
+      if (/心慌|胃痛|隐隐作痛|反酸|恶心|呕吐|头晕|皮疹|过敏|拉肚子|腹泻|腹痛|不舒服|不适|没敢继续喝/.test(combined) && !/没有不舒服|无不适|没什么不舒服/.test(combined)) {
+        top.tag = '用药不适（熔断AI自动催约）';
+        top.kindKey = 'risk';
+        top.flowDesc = '置顶归入【用药回访—需人工跟进】，同步暂停AI自动追问与复诊催约';
+        top.reply = p.name + '您好，收到您的反馈！请您先暂停服药观察，我马上把您的情况转交' + ex.short + '确认调整方案；若不适持续加重请及时线下急诊就医。';
+      } else if (/微信转方|转方|直接开|照原方|再开7副|不会弄挂号/.test(combined)) {
+        top.tag = '申请微信转方续药';
+        top.kindKey = 'wx_transfer_req';
+        top.flowDesc = '协同专家开具微信转方 → 移出邀约池入【待成单-待购药(微信转方)】（付款即入已复诊）';
+        top.reply = '收到！我这就把您的恢复近况同步给' + ex.short + '，请主任为您开好调理方后直接用【微信转方】发购药卡给您微信支付，顺丰寄药到家~';
+      } else if (/挂了|挂号|挂好|预约了|约了|已约|已挂/.test(combined)) {
+        const isClinic = /线下|门诊|分院|现场/.test(combined);
+        top.tag = isClinic ? '已挂号预约（线下门诊）' : '已挂号预约（线上挂号）';
+        top.kindKey = isClinic ? 'booked_clinic' : 'booked_online';
+        top.flowDesc = '归入【已复诊（'+(isClinic?'线下门诊':'线上挂号')+'）】' + (p.isFirstOrder ? '（完成首单进入第二单，自动移除首单标）' : '');
+        top.reply = isClinic
+          ? '看到您的线下门诊预约啦！就诊当天请按预约时段前往' + ex.hospital + '，近期忌口和作息请继续保持~'
+          : '看到您的线上复诊挂号啦！您可先把近期舌象或症状变化发在问诊室里，方便' + ex.short + '为您精准调方~';
+      } else if (/没用|没啥大用|没啥明显效果|没效果|老样子|不满意|不想吃|骗|投诉|不复诊了/.test(combined)) {
+        top.tag = '疗效不满（触发防投诉加锁）';
+        top.kindKey = 'unsatisfied';
+        top.flowDesc = '归入【邀约复诊—未复诊(48h后)】，并自动开启防投诉群发锁止';
+        top.reply = p.name + '您好，非常理解您的心情。慢病调理存在个体反应差异，我已为您单独记录并反馈给' + ex.short + '团队评估，后续不再给您发送批量提醒，有任何疑问我1对1为您跟进。';
+      } else if (/贵|代煎费|运费|快递费|省点|自己在家熬|自煎/.test(combined)) {
+        top.tag = '费用顾虑';
+        top.kindKey = 'cost';
+        top.flowDesc = '更新【费用顾虑】标签并归入【邀约复诊—未复诊(48h后)】';
+        top.reply = '理解您的顾虑！' + (isDecoct ? '您上次开的是代煎汤剂，' : '') + '本次复诊可请' + ex.short + '为您改开「饮片自煎」省去全部代煎费（可小程序挂号或直接微信找我请主任转方），剩余药请先按时喝完别断档哦~';
+      } else if (/忙|没空|出差|没时间|排队|跑一趟|去不了/.test(combined)) {
+        top.tag = '时间冲突';
+        top.kindKey = 'time';
+        top.flowDesc = '更新【时间冲突】标签并归入【邀约复诊—未复诊(48h后)】';
+        top.reply = '理解您平时工作忙！复诊不用跑门店排队，您可在「固生堂互医小程序」挂' + ex.short + '线上号，或直接微信把近况发我、请主任【微信转方】购药，顺丰直接送药到家~';
+      } else if (/见效慢|比较慢|还得喝多久|好得慢|什么时候能好/.test(combined)) {
+        top.tag = '见效较慢';
+        top.kindKey = 'slow';
+        top.flowDesc = '更新【见效较慢】标签并归入【邀约复诊—未复诊(48h后)】';
+        top.reply = '您的病症（' + (p.dx||'中医慢病调理') + '）首方重在调顺体质底子，有了初步起色千万别断药。' + ex.short + '二诊会根据反应针对性加减药力，可线上挂号或微信找我转方巩固~';
+      } else {
+        top.tag = '平稳好转 · 打【高潜复诊】标';
+        top.kindKey = 'good';
+        top.flowDesc = p.queue === 'day3'
+          ? '归入【用药回访—AI已自动归档】（余药'+ex.inviteLead+'天时AI将自动发复诊邀约+通道卡）'
+          : '标记【高潜复诊】，引导小程序挂号或微信直接转方';
+        top.reply = p.queue === 'day3'
+          ? '恢复得真不错，说明' + ex.short + '的方子很对症！请继续按医嘱把剩余药按时喝完切勿中途断药，余药剩'+ex.inviteLead+'天时系统会自动为您推送复诊通道~'
+          : '太好了！为免断药影响连续疗效，您可直接在小程序挂' + ex.short + '复诊号（' + ex.slots + '），或微信告诉我一声由主任直接微信转方给您~';
+      }
+      renderModal();
+      break;
+    }
+    case 'apply-paste': {
+      if (!top || top.kind !== 'paste') break;
+      const p = db.patients.find(x => x.id === id) || curP();
+      const ex = db.experts[p.expert];
+      const imgs = (top.images || []).map(im => im.dataUrl);
+      copyText(top.reply);
+
+      p.messages.push({divider:'医助回传患者微信沟通记录 · AI识别流转'});
+      p.messages.push({
+        by:'patient',
+        wxSource: imgs.length ? '患者微信截图回传' : '患者微信文字粘贴',
+        wxImages: imgs,
+        time:nowTime(),
+        text: top.text ? ('[微信文字] ' + top.text) : (top.ocrPreview ? ('[截图识别] ' + top.ocrPreview) : '')
+      });
+      p.messages.push({by:'doc', sender:ex.short+'医助(已复制回微信)', time:nowTime(), text:top.reply});
+
+      let destLabel = '';
+      if (top.kindKey === 'risk') {
+        p.queue = 'day3'; p.day3State = 'need'; p.day3Type = 'risk'; p.pinnedTop = true; p.autoInviteHalted = true;
+        p.prefix = '[用药不适·转专家]';
+        p.timeLabel = nowTime() + ' 异常置顶';
+        p.summary = '微信反馈服药不适，已置顶归入人工跟进并熔断后续AI自动复诊邀约';
+        ui.queue = 'day3'; ui.day3Filter = 'need';
+        destLabel = '用药回访—需人工跟进（已置顶）';
+      } else if (top.kindKey === 'wx_transfer_req') {
+        p.rxSource = 'wx_transfer';
+        p.isRevisitTransferOrder = true;
+        p.queue = 'deal'; p.dealState = 'unpaid';
+        p.rxTime = '今日 ' + nowTime() + ' 微信转方';
+        p.rxDetail = (p.oldRx || '定制中药调理方') + '（微信转方7剂，总价226.0元）';
+        p.timeLabel = '刚微信转方';
+        p.prefix = '[微信转方·待购药]';
+        p.summary = '微信申请续方 · ' + ex.short + '已开微信转方单待付款（付款即入已复诊-微信转方）';
+        p.messages.push({by:'doc', sender:'系统同步处方快照', rxCard:true, time:nowTime(), text:'处方快照（微信转方）：'+p.rxDetail});
+        ui.queue = 'deal'; ui.dealFilter = 'unpaid';
+        destLabel = '待成单—待购药（微信转方）';
+      } else if (top.kindKey === 'booked_online' || top.kindKey === 'booked_clinic') {
+        const ch = top.kindKey === 'booked_clinic' ? 'clinic' : 'online';
+        p.isFirstOrder = false;
+        p.queue = 'revisited'; p.alsoRevisited = true; p.revisitChannel = ch;
+        ui.queue = 'revisited'; ui.revisitFilter = ch;
+        destLabel = '已复诊（' + (ch==='clinic'?'线下门诊':'线上挂号') + '）';
+      } else if (top.kindKey === 'unsatisfied') {
+        p.queue = 'invite'; p.inviteState = 'overdue'; p.reason = '疗效不满'; p.blocked = true;
+        p.prefix = '[疗效不满·禁群发]';
+        p.timeLabel = '微信刚反馈';
+        p.summary = '微信反馈疗效不满，系统已自动触发防投诉加锁禁入批量群发';
+        delete ui.draftTexts[p.id];
+        ui.selected = ui.selected.filter(x => x !== p.id);
+        ui.queue = 'invite'; ui.inviteFilter = 'overdue';
+        destLabel = '邀约复诊—未复诊(48h后·已加锁)';
+      } else if (top.kindKey === 'cost' || top.kindKey === 'time' || top.kindKey === 'slow') {
+        const rMap = {cost:'费用顾虑', time:'时间冲突', slow:'见效较慢'};
+        const sMap = {cost:'微信反馈代煎/运费顾虑 · 已匹配改饮片自煎方案', time:'微信反馈没空跑门店 · 已匹配线上挂号或微信转方方案', slow:'微信反馈见效较慢 · 已匹配慢病疗程解释+调方方案'};
+        const rName = rMap[top.kindKey];
+        p.queue = 'invite'; p.inviteState = 'overdue'; p.reason = rName; p.blocked = false;
+        p.prefix = '[' + rName + ']';
+        p.timeLabel = '微信刚反馈';
+        p.summary = sMap[top.kindKey];
+        delete ui.draftTexts[p.id];
+        ui.queue = 'invite'; ui.inviteFilter = 'overdue';
+        destLabel = '邀约复诊—未复诊(' + rName + ')';
+      } else {
+        if (p.queue === 'day3') {
+          p.day3State = 'auto'; p.highIntent = true;
+          p.prefix = '[AI已自动归档·高潜]';
+          p.timeLabel = nowTime() + ' 已归档';
+          p.summary = '微信回访确认平稳好转，余药'+ex.inviteLead+'天时AI将自动下发复诊邀约+通道卡';
+          ui.queue = 'day3'; ui.day3Filter = 'auto';
+          destLabel = '用药回访—AI已自动归档（待到期AI自动邀约）';
+        } else {
+          p.highIntent = true;
+          p.prefix = '[微信高潜互动]';
+          p.summary = '微信确认好转高意向，已引导小程序挂号或直接微信转方';
+          destLabel = '邀约复诊（已标记高潜）';
+        }
+      }
+
+      ui.sheets = [];
+      setDefaultSelection();
+      render();
+      const sc = document.getElementById('chat-scroll');
+      if (sc) sc.scrollTop = 99999;
+      toast('已复制顺手回复文字！患者状态已更新至：' + destLabel);
+      break;
+    }
+
+    /* ==================== 设置页交互 ==================== */
+    case 'open-sys-settings':
+      ui.subPage = 'sys-settings'; render(); break;
+    case 'back-mine':
+      ui.subPage = null; ui.mainTab = 'mine'; render(); break;
+    case 'open-ai-settings-from-mine':
+      ui.prevPage = 'sys-settings'; ui.subPage = 'ai-settings'; render(); break;
+    case 'open-ai-settings-from-hub':
+      ui.prevPage = 'ai-hub'; ui.subPage = 'ai-settings'; render(); break;
+    case 'back-from-ai-settings':
+      if (ui.prevPage === 'ai-hub' && db.aiMasterOn) ui.subPage = 'ai-hub';
+      else if (ui.prevPage === 'ai-hub' && !db.aiMasterOn) { ui.subPage = null; ui.mainTab = 'workbench'; }
+      else ui.subPage = 'sys-settings';
+      render(); break;
+    case 'toggle-master':
+      db.aiMasterOn = !db.aiMasterOn;
+      render();
+      toast(db.aiMasterOn ? '已开启工作台「AI患者管理」' : '已关闭总开关，工作台AI待办卡片已隐藏');
+      break;
+    case 'preview-workbench-off':
+      ui.subPage = null; ui.mainTab = 'workbench'; render();
+      toast('工作台AI患者管理入口已无损隐藏，可随时去「我的-设置」重新开启');
+      break;
+    case 'set-exp-tab':
+      ui.settingExpTab = val; render(); break;
+    case 'toggle-exp-ai': {
+      const ex = db.experts[ui.settingExpTab];
+      ex.aiOn = !ex.aiOn;
+      render();
+      toast(ex.short + (ex.aiOn ? ' 已开启AI患者管理' : ' 已单独关闭AI患者管理（不影响其他专家）'));
+      break;
+    }
+    case 'toggle-exp-edu': {
+      const ex = db.experts[ui.settingExpTab];
+      ex.eduAutoOn = !ex.eduAutoOn;
+      render();
+      toast(ex.short + (ex.eduAutoOn ? ' 已开启收到药后AI自动发送宣教' : ' 已关闭收到药自动宣教'));
+      break;
+    }
+    case 'toggle-exp-invite': {
+      const ex = db.experts[ui.settingExpTab];
+      ex.inviteAutoOn = !ex.inviteAutoOn;
+      render();
+      toast(ex.short + (ex.inviteAutoOn ? ' 已开启AI主动邀约复诊' : ' 已关闭AI主动邀约复诊'));
+      break;
+    }
+    case 'set-exp-num':
+      db.experts[ui.settingExpTab][key] = Number(val);
+      render(); toast('已更新 '+db.experts[ui.settingExpTab].short+' 的AI沟通时机'); break;
+    case 'set-exp-str':
+      db.experts[ui.settingExpTab][key] = val;
+      render(); toast('已更新 '+db.experts[ui.settingExpTab].short+' 的发送时间为 '+val); break;
+    case 'sync-all-experts': {
+      const src = db.experts[ui.settingExpTab];
+      ['ruan','wang','liu'].forEach(eid => {
+        db.experts[eid].eduAutoOn = src.eduAutoOn;
+        db.experts[eid].inviteAutoOn = src.inviteAutoOn;
+        db.experts[eid].day3Offset = src.day3Offset;
+        db.experts[eid].day3Time = src.day3Time;
+        db.experts[eid].payHours = src.payHours;
+        db.experts[eid].inviteLead = src.inviteLead;
+        db.experts[eid].inviteTime = src.inviteTime;
+      });
+      render();
+      toast('已将当前时机配置一键同步至全部3位负责专家');
+      break;
+    }
+    case 'toggle-global':
+      db[val] = !db[val]; render(); toast('全局风控设置已生效'); break;
+
+    case 'quick-reply-sheet':
+      ui.sheets.push({kind:'quick-reply'}); renderModal(); break;
+    case 'fill-quick':
+      ui.chatInput = val; ui.sheets = []; render(); document.getElementById('chat-input')?.focus(); break;
+    case 'send-chat': {
+      const inp = document.getElementById('chat-input');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) { toast('请输入回复内容'); break; }
+      const p = curP();
+      p.manualWindowOpen = true;
+      p.messages.push({by:'doc', sender:db.experts[p.expert].short+'医助', time:nowTime(), text:txt});
+      if (p.dealState === 'unprescribed') {
+        p.hasChatContext = true;
+        p.thisSituation = '医助随访补充：' + txt;
+      }
+      ui.chatInput = ''; render();
+      const sc = document.getElementById('chat-scroll');
+      if (sc) sc.scrollTop = 99999;
+      break;
+    }
+    case 'info-toast':
+      toast('互医App既有原生功能（保持原结构不变）'); break;
+    case 'reset-all':
+      db = initialData();
+      ui.draftTexts = {};
+      ui.sheets = [];
+      ui.zoomImgUrl = '';
+      ui.search = '';
+      ui.searchOpen = false;
+      ui.roomMode = 'followup';
+      if (ui.queue === 'invite') ui.inviteFilter = 'overdue';
+      setDefaultSelection();
+      render();
+      toast('已恢复全部初始演示数据（刷新页面同样自动重置）');
+      break;
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (b && !b.disabled) handle(b.dataset.act, b);
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'search-input') {
+    const pos = e.target.selectionStart;
+    ui.search = e.target.value;
+    render();
+    const q = document.getElementById('search-input');
+    if (q) { q.focus(); q.setSelectionRange(pos, pos); }
+  } else if (e.target.id === 'chat-input') {
+    ui.chatInput = e.target.value;
+  } else if (e.target.id === 'paste-box') {
+    const top = ui.sheets[ui.sheets.length - 1];
+    if (top && top.kind === 'paste') { top.text = e.target.value; top.reply = ''; }
+  } else if (e.target.classList.contains('invite-draft')) {
+    ui.draftTexts[e.target.dataset.id] = e.target.value;
+  } else if (e.target.classList.contains('pay-draft')) {
+    ui.draftTexts['pay_'+e.target.dataset.id] = e.target.value;
+  } else if (e.target.classList.contains('edu-draft')) {
+    ui.draftTexts['edu_'+e.target.dataset.id] = e.target.value;
+  }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'wx-img-input') {
+    const top = ui.sheets[ui.sheets.length - 1];
+    if (!top || top.kind !== 'paste') return;
+    const files = Array.from(e.target.files || []).slice(0, 3);
+    if (!files.length) return;
+    const p = db.patients.find(x => x.id === (top.patientId || ui.patientId)) || curP();
+    let loaded = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const fn = file.name || '微信截图.png';
+        let hintOcr = '';
+        if (/不适|胃痛|心慌|疼|难受/.test(fn)) hintOcr = '喝完药胃有点不舒服隐隐作痛';
+        else if (/转方|续方/.test(fn)) hintOcr = '不太会弄挂号，请主任直接微信转方再开7副';
+        else if (/挂号|已约|预约/.test(fn)) hintOcr = '刚在互医小程序挂好主任的线上复诊号啦';
+        else if (/贵|费用|自煎/.test(fn)) hintOcr = '药有效就是代煎费有点贵，想改自己煎';
+        else if (/忙|没空|时间/.test(fn)) hintOcr = '这周太忙没空去门店排队';
+        else if (/不满|没效|老样子/.test(fn)) hintOcr = '喝了几天感觉没啥明显效果';
+        else hintOcr = p.name + '微信截图回复：服药后症状明显好转，无不适反应';
+        top.images = [...(top.images || []), {name:fn, dataUrl:String(ev.target?.result || ''), ocrText:hintOcr}].slice(0, 3);
+        top.reply = '';
+        top.ocrPreview = '';
+        loaded++;
+        if (loaded === files.length) {
+          renderModal();
+          toast('已上传 '+files.length+' 张微信截图，请点击「AI识别意向」');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ui.zoomImgUrl) {
+    ui.zoomImgUrl = ''; renderModal();
+  } else if (e.key === 'Escape' && ui.sheets.length) {
+    ui.sheets.pop(); renderModal();
+  } else if (e.key === 'Enter' && e.target.id === 'chat-input' && !e.isComposing) {
+    e.preventDefault(); handle('send-chat');
+  }
+});
+
+setDefaultSelection();
+render();
+</script>
+</body>
+</html>
